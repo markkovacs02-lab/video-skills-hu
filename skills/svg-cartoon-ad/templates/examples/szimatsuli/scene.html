@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face{font-family:Poppins;font-weight:600;src:url(../../../fonts/Poppins-SemiBold.ttf)}
+  @font-face{font-family:Poppins;font-weight:700;src:url(../../../fonts/Poppins-Bold.ttf)}
+  @font-face{font-family:Poppins;font-weight:800;src:url(../../../fonts/Poppins-ExtraBold.ttf)}
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Poppins,sans-serif}
+  #stage{position:absolute;inset:0}
+  #caps .cap{position:absolute;left:50%;top:1450px;transform-origin:50% 50%;white-space:nowrap;text-align:center}
+  #caps .cap span{display:inline-block;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:60px;line-height:1.18;padding:14px 32px 12px;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,.35);letter-spacing:-.3px}
+  #caps .cap b{display:inline-block;color:#ffc04d;font-weight:800;margin:0 4px}
+  #logo{position:absolute;left:44px;top:120px;padding:12px 26px 10px;border-radius:26px;background:rgba(255,248,236,.92);box-shadow:0 6px 18px rgba(0,0,0,.3);font-weight:800;font-size:40px;color:#4a2a14;letter-spacing:-.5px}
+  #logo i{font-style:normal;color:#e0673f}
+</style></head><body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="logo">🐾 Szimat<i>suli</i></div>
+<div id="caps"></div>
+<script src="timeline.js"></script>
+<script src="beats.js"></script>
+<script src="../../scripts/lib/anim.js"></script>
+<script src="../../scripts/lib/kit.js"></script>
+<script src="../../scripts/lib/chars/dog.js"></script>
+<script>
+const { kf, E, clamp, osc, mouthAt } = A;
+const { layer, camAt: camAt0, f2, rr, el, circ, path, lin, rad, shadow, rng, drift, shake, dust, smoke } = K;
+const S = s => s * 1000;
+// beats (seconds) - filled from the narration timeline (see spec.json / words.json)
+const B = window.BEATS;
+// camera with handheld drift + landing shake baked in
+const camAt = (t, keys) => { const c = camAt0(t, keys), [dx, dy] = drift(t, 4, .0007, 9), sh = shake(t, S(B.land), 16, 320); c.x += dx + sh[0]; c.y += dy + sh[1]; return c; };
+const ORANGE = '#e0673f';
+
+const setDefs = () => `
+  ${lin('lrWall', [[0, '#b9774c'], [.6, '#9c5f3a'], [1, '#6e3f24']])}
+  <pattern id="lrPaper" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M45 12 l10 18 l-10 18 l-10 -18z" fill="#fff" opacity=".06"/><circle cx="0" cy="45" r="4" fill="#fff" opacity=".05"/><circle cx="90" cy="45" r="4" fill="#fff" opacity=".05"/></pattern>
+  ${lin('wains', [[0, '#e9d6b8'], [1, '#c7ab86']])}
+  ${lin('lrFloor', [[0, '#8a5530'], [1, '#3e2111']])}
+  ${lin('sofa', [[0, '#3f8a86'], [.5, '#2d6f6c'], [1, '#1b4644']])}
+  ${lin('sofaTop', [[0, '#5aaea8'], [1, '#2f7470']])}
+  ${rad('lampGlow', [[0, '#fff0c8', .9], [.3, '#ffd28a', .45], [1, '#ffb45a', 0]])}
+  ${rad('rug', [[0, '#e7c27a'], [.6, '#d49a52'], [1, '#9c5e2a']])}
+  ${lin('nightSky', [[0, '#0d1633'], [.7, '#27396a'], [1, '#5b4f7a']])}
+  ${lin('tileA', [[0, '#e9f3fb'], [1, '#bcd3e6']])}
+  ${lin('tileB', [[0, '#6f93b8'], [1, '#43688f']])}
+  ${lin('fridge', [[0, '#e8eef2'], [.7, '#cdd7de'], [1, '#98a6b0']], 0, 0, 1, 0)}
+  ${lin('bedroomWall', [[0, '#2c3a5c'], [1, '#18213a']])}
+  ${lin('blanket', [[0, '#e7b9c9'], [1, '#b0768c']])}
+  ${lin('sheet', [[0, '#f4f1ea'], [1, '#c9c2b4']])}
+  ${lin('bedFrame', [[0, '#8a5a36'], [1, '#4c2e18']])}
+  ${rad('felhoTop', [[0, '#fffdf8'], [.6, '#efe7dc'], [1, '#cdbfae']], .4, .3, .7)}
+  ${lin('felhoSide', [[0, '#f1e9de'], [1, '#b7a894']])}
+  ${rad('felhoIn', [[0, '#e6dccd'], [1, '#bfae98']], .5, .4, .6)}
+  ${lin('beam', [[0, '#fff4d0', .75], [1, '#fff4d0', 0]])}
+  ${rad('endBg', [[0, '#fff3e0'], [.6, '#f6dcc0'], [1, '#e8b98f']], .5, .4, .8)}
+  ${lin('priceTag', [[0, '#ff8a5c'], [1, '#d4512a']])}
+  <radialGradient id="frost" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#dff4ff" stop-opacity="0"/><stop offset="1" stop-color="#dff4ff" stop-opacity=".55"/></radialGradient>
+`;
+
+// ---------- sets ----------
+function livingRoom(t, cam, dim = 0) {
+  const far = layer(cam, .7), mid = layer(cam, 1), near = layer(cam, 1.5);
+  return `<g transform="${far}">
+      <rect x="-500" y="-400" width="2100" height="1700" fill="url(#lrWall)"/><rect x="-500" y="-400" width="2100" height="1700" fill="url(#lrPaper)"/>
+      <rect x="-500" y="-400" width="2100" height="1700" filter="url(#plaster)" opacity=".35"/>
+      <g transform="translate(700 260)">
+        ${rr(-20, -20, 380, 560, 10, 'fill="#5a3620" stroke="#2c170a" stroke-width="6"')}${rr(0, 0, 340, 520, 2, 'fill="url(#nightSky)"')}
+        ${circ(250, 110, 44, 'fill="#fff7dc"')}${circ(236, 100, 42, 'fill="#27396a" opacity=".0"')}
+        ${[[40, 80], [120, 40], [300, 260], [80, 300], [180, 180], [60, 180]].map(([x, y], i) => circ(x, y, 3, `fill="#fff" opacity="${f2(.5 + .4 * Math.sin(t * .004 + i))}"`)).join('')}
+        <path d="M0 420 Q60 380 120 400 Q200 340 340 390 V520 H0z" fill="#101a33"/>
+        ${rr(162, 0, 16, 520, 2, 'fill="#5a3620"')}${rr(0, 252, 340, 16, 2, 'fill="#5a3620"')}
+        <path d="M-50 -40 C30 80 10 300 -30 600 L-80 600 L-80 -40z" fill="#c44d33"/><path d="M390 -40 C310 80 330 300 370 600 L420 600 L420 -40z" fill="#c44d33"/>
+        <path d="M-50 -40 C30 80 10 300 -30 600" stroke="#7d2a19" stroke-width="7" fill="none"/><path d="M390 -40 C310 80 330 300 370 600" stroke="#7d2a19" stroke-width="7" fill="none"/>
+        ${rr(-100, -60, 540, 26, 12, 'fill="#3a2414"')}
+      </g>
+      <g transform="translate(-40 360)">
+        ${rr(0, 0, 260, 200, 6, 'fill="#4a2c16" stroke="#2c170a" stroke-width="5"')}${rr(16, 16, 228, 168, 3, 'fill="#e9d2a0"')}
+        ${circ(130, 86, 50, 'fill="#d98a4a"')}<path d="M80 140 q50 -70 100 0z" fill="#d98a4a"/>${circ(112, 76, 7, 'fill="#3a2213"')}${circ(148, 76, 7, 'fill="#3a2213"')}
+      </g>
+      <rect x="-500" y="880" width="2100" height="420" fill="url(#wains)"/>
+      ${Array.from({ length: 12 }, (_, i) => rr(-460 + i * 180, 920, 150, 330, 6, 'fill="none" stroke="#b39571" stroke-width="5"')).join('')}
+      <rect x="-500" y="872" width="2100" height="16" fill="#8a6a44"/>
+    </g>
+    <g transform="${mid}">
+      <rect x="-500" y="1300" width="2100" height="1000" fill="url(#lrFloor)"/>
+      <g stroke="#2a150a" stroke-width="3" opacity=".55">${Array.from({ length: 16 }, (_, i) => `<line x1="${-500 + i * 140}" y1="1300" x2="${-500 + i * 140 + (i * 140 - 1000) * .6}" y2="2300"/>`).join('')}<line x1="-500" y1="1420" x2="1600" y2="1420"/><line x1="-500" y1="1600" x2="1600" y2="1600"/></g>
+      <rect x="-500" y="1292" width="2100" height="22" fill="#5a3620"/>
+      <g transform="translate(-150 1310)">
+        ${shadow(300, 20, 380, 40, .5)}
+        ${rr(-60, -330, 700, 250, 70, 'fill="url(#sofa)" stroke="#0f2b2a" stroke-width="7"')}
+        ${rr(-10, -150, 600, 140, 40, 'fill="url(#sofaTop)" stroke="#0f2b2a" stroke-width="7"')}
+        ${rr(-100, -240, 130, 240, 60, 'fill="url(#sofa)" stroke="#0f2b2a" stroke-width="7"')}${rr(570, -240, 130, 240, 60, 'fill="url(#sofa)" stroke="#0f2b2a" stroke-width="7"')}
+        ${rr(40, -270, 200, 140, 50, 'fill="#e6b04a" stroke="#6b4a0e" stroke-width="6" transform="rotate(-8 140 -200)"')}
+        ${rr(-80, -20, 40, 40, 8, 'fill="#2a150a"')}${rr(640, -20, 40, 40, 8, 'fill="#2a150a"')}
+        <path d="M-40 -310 C100 -330 500 -330 620 -310" stroke="#8fd3cd" stroke-width="8" fill="none" opacity=".5" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(1000 1300)">
+        ${shadow(0, 0, 90, 18, .45)}
+        <path d="M0 0 V-700" stroke="#2c1a0e" stroke-width="12"/>${el(0, 0, 70, 16, 'fill="#2c1a0e"')}
+        <path d="M-110 -700 L-70 -880 L70 -880 L110 -700Z" fill="#f2d9a6" stroke="#6b4a24" stroke-width="6"/>
+        ${el(0, -700, 110, 18, 'fill="#fff4d0"')}
+      </g>
+      ${el(540, 1560, 470, 140, 'fill="url(#rug)" stroke="#6e3c16" stroke-width="6"')}${el(540, 1560, 400, 110, 'fill="none" stroke="#fff3d6" stroke-width="5" stroke-dasharray="18 14" opacity=".6"')}
+    </g>
+    <g transform="${mid}">
+      ${el(1000, 460, 700, 700, 'fill="url(#lampGlow)" opacity=".55"')}
+      <path d="M890 600 L500 1700 L1500 1700 L1110 600Z" fill="#ffe2a0" opacity=".07" filter="url(#blur24)"/>
+      <rect x="-500" y="-400" width="2100" height="2700" fill="#120a04" opacity="${f2(.12 + dim)}"/>
+      ${dust(t, 24, [700, 500, 600, 900], 8)}
+    </g>
+    <g transform="${near}" filter="url(#dof)"><path d="M-200 1500 C-120 1300 -60 1250 30 1280 C60 1400 20 1700 -40 2100 L-300 2100Z" fill="#2b5b3a"/><path d="M-60 1500 C0 1350 60 1330 120 1360 C110 1500 60 1700 20 2100 L-60 2100Z" fill="#3b7a4d"/></g>`;
+}
+function tiles(t, cam) {
+  // cold kitchen floor, low angle, blue moonlight
+  let fl = '';
+  for (let r = 0; r < 9; r++) for (let c = -6; c < 8; c++) {
+    const y0 = 1150 + Math.pow(r, 1.5) * 70, y1 = 1150 + Math.pow(r + 1, 1.5) * 70, w0 = 60 + r * 30, w1 = 60 + (r + 1) * 30;
+    const x00 = 540 + c * w0, x01 = 540 + (c + 1) * w0, x10 = 540 + c * w1, x11 = 540 + (c + 1) * w1;
+    fl += `<path d="M${f2(x00)} ${f2(y0)} L${f2(x01)} ${f2(y0)} L${f2(x11)} ${f2(y1)} L${f2(x10)} ${f2(y1)}Z" fill="url(#${(r + c) % 2 ? 'tileA' : 'tileB'})" stroke="#2f4a66" stroke-width="2"/>`;
+  }
+  return `<g transform="${layer(cam, .8)}">
+      <rect x="-400" y="-400" width="1900" height="1560" fill="#8fa9bf"/><rect x="-400" y="-400" width="1900" height="1560" filter="url(#plaster)" opacity=".4"/>
+      ${rr(740, 60, 420, 1100, 30, 'fill="url(#fridge)" stroke="#4f5c66" stroke-width="7"')}${rr(770, 420, 22, 220, 10, 'fill="#9aa6ae"')}<line x1="740" y1="360" x2="1160" y2="360" stroke="#4f5c66" stroke-width="6"/>
+      ${rr(-200, 780, 520, 380, 12, 'fill="#5d7690" stroke="#2f4a66" stroke-width="6"')}${rr(-160, 830, 180, 12, 6, 'fill="#c9d6e0"')}${rr(60, 830, 180, 12, 6, 'fill="#c9d6e0"')}
+    </g>
+    <g transform="${layer(cam, 1)}">${fl}
+      <rect x="-400" y="1150" width="1900" height="1200" fill="#bfe3ff" opacity=".12"/>
+    </g>`;
+}
+function sofaClose(t, cam) {
+  return `<g transform="${layer(cam, .7)}"><rect x="-400" y="-400" width="1900" height="2800" fill="url(#lrWall)"/><rect x="-400" y="-400" width="1900" height="2800" fill="url(#lrPaper)"/></g>
+    <g transform="${layer(cam, 1)}">
+      ${rr(-200, 700, 1500, 520, 90, 'fill="url(#sofa)" stroke="#0f2b2a" stroke-width="8"')}
+      ${rr(-150, 1100, 1400, 300, 60, 'fill="url(#sofaTop)" stroke="#0f2b2a" stroke-width="8"')}
+      ${rr(100, 780, 280, 220, 70, 'fill="#e6b04a" stroke="#6b4a0e" stroke-width="7" transform="rotate(-10 240 890)"')}
+      ${rr(620, 800, 260, 200, 70, 'fill="#d9643f" stroke="#6b2a14" stroke-width="7" transform="rotate(8 750 900)"')}
+      <path d="M-100 1130 C300 1105 800 1105 1200 1130" stroke="#8fd3cd" stroke-width="10" fill="none" opacity=".5" stroke-linecap="round"/>
+      <rect x="-400" y="1400" width="1900" height="900" fill="url(#lrFloor)"/>
+    </g>`;
+}
+function bedroom(t, cam) {
+  const kick = kf(t, [[S(B.story), 0], [S(B.story + .2), 1, 'outBack'], [S(B.story + .7), 1], [S(B.story + 1), 0]]);
+  return `<g transform="${layer(cam, .75)}">
+      <rect x="-400" y="-400" width="1900" height="2800" fill="url(#bedroomWall)"/><rect x="-400" y="-400" width="1900" height="2800" filter="url(#plaster)" opacity=".4"/>
+      <g transform="translate(80 260)">${rr(-14, -14, 288, 388, 8, 'fill="#1a1426"')}${rr(0, 0, 260, 360, 2, 'fill="url(#nightSky)"')}${circ(80, 90, 34, 'fill="#fff7dc"')}${rr(123, 0, 14, 360, 2, 'fill="#1a1426"')}</g>
+    </g>
+    <g transform="${layer(cam, 1)}">
+      <rect x="-400" y="1450" width="1900" height="900" fill="#3a2a2a"/>
+      ${rr(260, 700, 1100, 120, 30, 'fill="url(#bedFrame)" stroke="#2a170a" stroke-width="7"')}
+      ${rr(300, 820, 1000, 420, 40, 'fill="url(#sheet)" stroke="#6b6254" stroke-width="7"')}
+      <path d="M320 900 C500 760 700 760 820 900 C980 780 1200 820 1300 920 L1300 1240 L320 1240Z" fill="url(#blanket)" stroke="#6e3a50" stroke-width="7"/>
+      <path d="M380 930 C520 830 700 830 800 930" stroke="#fff" stroke-width="8" fill="none" opacity=".25"/>
+      <g transform="translate(320 ${f2(1040 - kick * 30)}) rotate(${f2(-kick * 25)})">${el(-40, 0, 70, 40, 'fill="#f0c7a4" stroke="#6b3a24" stroke-width="6"')}${[0, 1, 2, 3].map(i => circ(-100 + i * 8, -26 + i * 14, 12, 'fill="#f0c7a4" stroke="#6b3a24" stroke-width="4"')).join('')}</g>
+      ${rr(260, 1200, 1100, 260, 20, 'fill="url(#bedFrame)" stroke="#2a170a" stroke-width="7"')}
+      <text x="1000" y="640" font-family="Poppins" font-weight="800" font-size="70" fill="#cfd9ff" opacity="${f2(.5 + .3 * Math.sin(t * .006))}">z</text><text x="1060" y="560" font-family="Poppins" font-weight="800" font-size="96" fill="#cfd9ff" opacity="${f2(.5 + .3 * Math.sin(t * .006 + 1))}">Z</text>
+    </g>
+    <rect width="1080" height="1920" fill="#0a1030" opacity=".25"/>`;
+}
+// Felho calming bed: back half / front half so the dog can sit inside
+function puffs(pts, seed, light = '#fffaf2', dark = '#ddd0bf') {
+  const r = rng(seed); return pts.map(([x, y, rr_]) => { const k = r(); return `${circ(x + 3, y + 5, rr_, `fill="${dark}"`)}${circ(x, y, rr_, `fill="${k > .5 ? light : '#f6efe4'}"`)}${circ(x - rr_ * .3, y - rr_ * .35, rr_ * .35, 'fill="#fff" opacity=".7"')}`; }).join('');
+}
+function bedBack(sq = 1) {
+  const pts = []; for (let i = 0; i <= 26; i++) { const a = Math.PI + i / 26 * Math.PI; pts.push([Math.cos(a) * 300, -118 + Math.sin(a) * 108, 34 + (i % 3) * 6]); }
+  return `<g transform="scale(${f2(1 / Math.sqrt(sq))} ${f2(sq)})">
+    ${el(0, 10, 380, 60, 'fill="#000" opacity=".4" filter="url(#blur12)"')}
+    ${el(0, -110, 340, 130, 'fill="url(#felhoTop)" stroke="#8f7f6a" stroke-width="7"')}
+    ${puffs(pts, 77)}
+    ${el(0, -90, 226, 72, 'fill="url(#felhoIn)" stroke="#a4927a" stroke-width="5"')}
+    ${el(0, -84, 190, 56, 'fill="#000" opacity=".12" filter="url(#blur6)"')}</g>`;
+}
+function bedFront(sq = 1, hug = 0) {
+  const hy = -hug * 26, pts = [];
+  for (let i = 0; i <= 22; i++) { const u = i / 22, x = -318 + u * 636, y = -88 + 60 * Math.sin(u * Math.PI) + hy * Math.sin(u * Math.PI); pts.push([x, y, 38 + (i % 2) * 8]); }
+  return `<g transform="scale(${f2(1 / Math.sqrt(sq))} ${f2(sq)})">
+    <path d="M-338 -104 C-338 -10 -190 34 0 34 C190 34 338 -10 338 -104 C300 ${f2(-50 + hy)} 190 ${f2(-28 + hy)} 0 ${f2(-28 + hy)} C-190 ${f2(-28 + hy)} -300 ${f2(-50 + hy)} -338 -104Z" fill="url(#felhoSide)" stroke="#8f7f6a" stroke-width="7" stroke-linejoin="round"/>
+    ${puffs(pts, 78)}
+    ${el(0, 20, 330, 20, 'fill="#8f7f6a" opacity=".35" filter="url(#blur6)"')}
+    ${rr(-64, 6, 128, 30, 10, 'fill="#e0673f" stroke="#8a2a10" stroke-width="3"')}<text x="0" y="29" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="20" fill="#fff">FELHŐ</text></g>`;
+}
+// ---------- performance ----------
+function dogPerf(t) {
+  const sec = t / 1000, m = mouthAt(t);
+  const p = { t, m, open: A.blink(t, 2900, 3), look: [0, 0], brow: 0, ear: 0, tail: .5, tilt: osc(t, 3000, 3), sx: 1, sy: 1 };
+  const breath = osc(t, 2200, 1); p.sy = 1 + breath * .01; p.sx = 1 - breath * .008;
+  // intro: head tilt + tail; yawn on the last word of L1
+  if (sec < B.l2) { p.tail = .8; p.brow = .3; if (sec > B.yawn && sec < B.yawn + .9) { const k = Math.sin(clamp((t - S(B.yawn)) / 900, 0, 1) * Math.PI); p.m = Math.max(p.m, k * .95); p.open = 1 - k * .9; p.sy *= 1 + k * .05; p.tongue = k * .6; } }
+  // "legalabbis probalok": tries to lie down, squash, pops back annoyed
+  if (sec >= B.l2 && sec < B.cold) { p.sy *= kf(t, [[S(B.l2), 1], [S(B.l2 + .35), .78, 'inOutCubic'], [S(B.l2 + .8), .8], [S(B.l2 + 1.05), 1.08, 'outQuad'], [S(B.l2 + 1.3), 1, 'outBack']]); p.sx *= kf(t, [[S(B.l2), 1], [S(B.l2 + .35), 1.12], [S(B.l2 + .8), 1.12], [S(B.l2 + 1.05), .95], [S(B.l2 + 1.3), 1]]); p.brow = -.6; p.ear = -.5; p.look = [.3, 0]; p.tail = .1; }
+  if (sec >= B.cold && sec < B.sofa) { p.shiver = 1; p.ear = -1; p.brow = .8; p.look = [0, -.2]; p.tail = 0; p.m = Math.max(p.m, .12 + .1 * Math.sin(t * .08)); }
+  if (sec >= B.sofa && sec < B.bed) { p.look = [.5, -.4]; p.ear = .6; p.brow = .8; if (sec > B.tilos) { p.ear = -1; p.brow = -.7; p.look = [0, .5]; p.tail = 0; } }
+  if (sec >= B.bed && sec < B.felho) { p.open = .55; p.brow = -.4; p.ear = -.8; p.look = [0, 0]; p.tail = 0; }
+  if (sec >= B.felho) { p.look = [0, -.8]; p.brow = 1; p.ear = 1; p.tail = 1; }
+  if (sec >= B.jump) { p.look = [0, 0]; p.happy = sec > B.jump + .5 ? 1 : 0; p.ear = -.2; p.brow = .4; p.tilt = -8; p.tail = .9; }
+  if (sec >= B.sleep) { p.happy = 1; p.m = sec >= B.l5 ? p.m : 0; p.tilt = -12 + osc(t, 3000, 2); p.ear = -.6; p.tail = .25; if (sec > B.wink && sec < B.wink + 1.2) { p.happy = 0; p.open = .9; p.look = [-.3, 0]; p.brow = .6; } }
+  return p;
+}
+
+window.SCENE = { update(t) {
+  const sec = t / 1000, fi = Math.round(t * 30 / 1000); let cam, body = '', post = '';
+  const P = dogPerf(t);
+  const dogAt = (x, y, s, q = P) => `<g transform="translate(${x} ${y}) scale(${s})">${window.dog(q)}</g>`;
+  if (sec < B.cold) {                                   // A: living room intro
+    cam = camAt(t, [[0, { x: 560, y: 1280, s: 1.2 }], [S(B.l2), { x: 540, y: 1300, s: 1.32 }], [S(B.cold), { x: 540, y: 1330, s: 1.4 }]]);
+    body = livingRoom(t, cam) + `<g transform="${layer(cam, 1)}">${dogAt(540, 1600, .82)}</g>`;
+  } else if (sec < B.sofa) {                            // B: cold tiles
+    cam = camAt(t, [[S(B.cold), { x: 540, y: 1180, s: 1.15 }], [S(B.sofa), { x: 540, y: 1150, s: 1.25 }, 'linear']]);
+    const [bx, by] = [540, 1560];
+    let breath = ''; for (let i = 0; i < 3; i++) { const a = ((t - S(B.cold)) / 900 + i / 3) % 1; breath += circ(bx + 60 + a * 140, by - 390 - a * 80, 18 + a * 40, `fill="#fff" opacity="${f2((1 - a) * .45)}" filter="url(#blur6)"`); }
+    body = tiles(t, cam) + `<g transform="${layer(cam, 1)}">${dogAt(bx, by, .8)}${breath}</g><rect width="1080" height="1920" fill="url(#frost)"/><rect width="1080" height="1920" fill="#5aa0ff" opacity=".08"/>`;
+  } else if (sec < B.bed) {                             // C: sofa forbidden
+    cam = camAt(t, [[S(B.sofa), { x: 560, y: 1330, s: 1.0 }], [S(B.bed), { x: 560, y: 1330, s: 1.08 }, 'linear']]);
+    const q = { ...P }; const hop = kf(t, [[S(B.sofa), 60], [S(B.sofa + .25), -30, 'outBack'], [S(B.tilos), -30], [S(B.tilos + .25), 40, 'inCubic']]);
+    const sk = E.outElastic(clamp((t - S(B.tilos)) / 600, 0, 1));
+    body = sofaClose(t, cam) + `<g transform="${layer(cam, 1)}">${dogAt(560, 1760 + hop, .9, q)}</g>` +
+      (sec >= B.tilos ? `<g transform="translate(800 520) scale(.85) scale(${f2(sk)}) rotate(${f2(-8 + 8 * sk)})">${circ(0, 8, 150, 'fill="#000" opacity=".35" filter="url(#blur12)"')}${circ(0, 0, 150, 'fill="#fff" stroke="#d62d20" stroke-width="30"')}
+        <g transform="scale(1.1)">${el(0, 18, 34, 28, 'fill="#3a2213"')}${[[-40, -18], [-14, -44], [14, -44], [40, -18]].map(([x, y]) => el(x, y, 14, 18, 'fill="#3a2213"')).join('')}</g>
+        <line x1="-104" y1="-104" x2="104" y2="104" stroke="#d62d20" stroke-width="30"/>
+        <text x="0" y="210" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="64" fill="#fff" stroke="#6b0f08" stroke-width="10" paint-order="stroke">TILOS</text></g>` : '');
+  } else if (sec < B.felho) {                           // D: owner's bed, pillow on head
+    cam = camAt(t, [[S(B.bed), { x: 620, y: 1300, s: 1.0 }], [S(B.felho), { x: 560, y: 1380, s: 1.18 }, 'linear']]);
+    const pil = kf(t, [[S(B.bed), -700], [S(B.bed + .45), 0, 'outBounce']]);
+    body = bedroom(t, cam) + `<g transform="${layer(cam, 1)}">${dogAt(420, 1700, .78)}
+      <g transform="translate(420 ${f2(1700 - 760 * .78 + 30 + pil)}) rotate(${f2(-6 + osc(t, 1500, 2))})">${rr(-170, -60, 340, 120, 50, 'fill="url(#sheet)" stroke="#6b6254" stroke-width="7"')}<path d="M-150 -20 C-60 -40 60 -40 150 -20" stroke="#fff" stroke-width="7" fill="none" opacity=".6"/></g></g>`;
+  } else {                                              // E/F: the Felho bed arrives, jump in, sleep
+    const land = B.land, cz = sec < B.sleep ? { x: 540, y: 1200, s: 1.05 } : { x: 540, y: 1330, s: 1.45 };
+    cam = camAt(t, [[S(B.felho), { x: 540, y: 1250, s: .98 }], [S(B.jump), { x: 540, y: 1330, s: 1.08 }], [S(B.sleep), { x: 540, y: 1380, s: 1.2 }], [S(B.sleep + 1.2), { x: 540, y: 1420, s: 1.45 }], [S(B.end), { x: 540, y: 1430, s: 1.55 }, 'linear']]);
+    const by = kf(t, [[S(B.felho), -900], [S(land), 1640, 'inCubic']]);
+    const bsq = kf(t, [[S(land), 1], [S(land + .1), .8, 'outQuad'], [S(land + .35), 1.08], [S(land + .6), 1, 'outBack'], [S(B.jump + .55), 1], [S(B.jump + .65), .88], [S(B.jump + .9), 1, 'outBack']]);
+    // dog: stands at 300px left of bed, jumps in on B.jump
+    const jk = clamp((t - S(B.jump)) / 550, 0, 1), jx = 180 + (540 - 180) * E.inOutCubic(jk), arcY = -Math.sin(jk * Math.PI) * 420;
+    let dsx = 1, dsy = 1; if (sec > B.jump - .25 && sec < B.jump) { dsy = .82; dsx = 1.12; } else if (jk > 0 && jk < 1) { dsy = 1.12; dsx = .9; }
+    const q = { ...P, sx: P.sx * dsx, sy: P.sy * dsy };
+    const inBed = jk >= 1, hug = inBed ? E.outElastic(clamp((t - S(B.jump + .55)) / 700, 0, 1)) : 0;
+    const dogY = inBed ? 1640 + 140 : 1690 + arcY + (jk > 0 ? jk * 90 : 0);
+    const beamA = clamp((t - S(B.felho)) / 300, 0, 1) * (1 - clamp((t - S(land + .8)) / 800, 0, 1));
+    let sparkles = ''; const r = rng(fi % 1000 + 5); if (beamA > 0) for (let i = 0; i < 14; i++) { const x = 540 + (r() - .5) * 500, y = by - 200 + (r() - .5) * 400; sparkles += circ(x, y, 3 + r() * 5, `fill="#fff8d8" opacity="${f2(beamA * r())}"`); }
+    let hearts = ''; if (inBed) for (let i = 0; i < 4; i++) { const a = ((t - S(B.jump + .6)) / 1800 + i / 4) % 1; hearts += `<g transform="translate(${f2(540 + Math.sin(a * 6 + i) * 120 + (i - 1.5) * 90)} ${f2(1000 - a * 380)}) scale(${f2(.5 + a * .6)})" opacity="${f2((1 - a) * .9)}"><path d="M0 18 C-40 -10 -30 -44 0 -26 C30 -44 40 -10 0 18Z" fill="#ff7a8a" stroke="#a8323f" stroke-width="5"/></g>`; }
+    let zz = ''; if (sec >= B.sleep) for (let i = 0; i < 3; i++) { const a = ((t - S(B.sleep)) / 1600 + i / 3) % 1; zz += `<text x="${f2(700 + a * 120)}" y="${f2(980 - a * 260)}" font-family="Poppins" font-weight="800" font-size="${f2(50 + a * 40)}" fill="#fff6e0" opacity="${f2((1 - a) * .9)}" stroke="#4a2a14" stroke-width="4" paint-order="stroke">Z</text>`; }
+    body = livingRoom(t, cam, sec >= B.sleep ? .25 : 0) + `<g transform="${layer(cam, 1)}">
+      <path d="M340 -300 L740 -300 L900 ${f2(by + 40)} L180 ${f2(by + 40)}Z" fill="url(#beam)" opacity="${f2(beamA * .8)}" filter="url(#blur12)"/>${sparkles}
+      ${inBed ? '' : dogAt(jx, dogY, .72, q)}
+      <g transform="translate(540 ${f2(by)})">${bedBack(bsq)}</g>
+      ${inBed ? `<clipPath id="inbed"><rect x="-500" y="-2000" width="2100" height="${f2(2000 + by)}"/></clipPath><g clip-path="url(#inbed)">${dogAt(540, dogY, .72, { ...q, sy: q.sy * (1 - hug * .04), sx: q.sx * (1 + hug * .03) })}</g>` : ''}
+      <g transform="translate(540 ${f2(by)})">${bedFront(bsq, hug)}</g>
+      ${sec > land && sec < land + .8 ? smoke(t, S(land), 540 - 300, 1640, 6, 4, .8, '#f3e3cc') + smoke(t, S(land), 540 + 300, 1640, 6, 9, .8, '#f3e3cc') : ''}
+      ${hearts}${zz}</g>`;
+    if (sec >= land && sec < land + .1) post += `<rect width="1080" height="1920" fill="#fff" opacity=".25"/>`;
+  }
+  let end = '';
+  if (sec >= B.end) {
+    const a = t - S(B.end), k = E.inOutCubic(clamp(a / 450, 0, 1)), R = 2400 * k;
+    const q = { ...P, happy: 1, m: 0, tilt: -10, ear: -.6 };
+    const pk = E.outBack(clamp((a - 250) / 500, 0, 1)), tk = E.outBack(clamp((a - 500) / 450, 0, 1)), ck = E.outBack(clamp((a - 800) / 450, 0, 1));
+    end = `<clipPath id="iris"><circle cx="540" cy="900" r="${f2(R)}"/></clipPath>${k < 1 ? `<circle cx="540" cy="900" r="${f2(R + 14)}" fill="none" stroke="${ORANGE}" stroke-width="28"/>` : ''}<g clip-path="url(#iris)">
+      <rect width="1080" height="1920" fill="url(#endBg)"/>
+      ${Array.from({ length: 18 }, (_, i) => { const x = (i * 197) % 1080, y = (i * 331) % 1920, s = .5 + (i % 3) * .2; return `<g transform="translate(${x} ${f2(y - (a * .03 + i * 20) % 60)}) scale(${s}) rotate(${i * 23})" opacity=".12"><ellipse cx="0" cy="18" rx="34" ry="28" fill="${ORANGE}"/>${[[-40, -18], [-14, -44], [14, -44], [40, -18]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="18" fill="${ORANGE}"/>`).join('')}</g>`; }).join('')}
+      <text x="540" y="330" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="120" fill="#4a2a14" letter-spacing="-3">Szimat<tspan fill="${ORANGE}">suli</tspan></text>
+      <text x="540" y="400" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="40" fill="#8a5a36">kényelem, amit a kutyád is megszimatol</text>
+      <g transform="translate(540 1000) scale(${f2(pk * .95)})">${bedBack()}<clipPath id="inbed2"><rect x="-500" y="-900" width="1000" height="900"/></clipPath><g clip-path="url(#inbed2)"><g transform="translate(0 140) scale(.72)">${window.dog(q)}</g></g>${bedFront(1, 1)}</g>
+      <g transform="translate(540 1230) scale(${f2(tk)})"><text x="0" y="0" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="72" fill="#4a2a14">Felhő nyugtató kutyaágy</text></g>
+      <g transform="translate(540 1380) rotate(-3) scale(${f2(ck * (1 + .03 * Math.sin(t * .01)))})">
+        ${rr(-230, -78, 460, 156, 78, 'fill="#000" opacity=".25" filter="url(#blur12)" transform="translate(0 14)"')}${rr(-230, -78, 460, 156, 78, 'fill="url(#priceTag)" stroke="#8a2a10" stroke-width="6"')}
+        ${rr(-200, -66, 400, 50, 30, 'fill="#fff" opacity=".3"')}<text x="0" y="28" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#fff">12 990 Ft</text></g>
+      <text x="540" y="1540" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="46" fill="#4a2a14" opacity="${f2(ck)}">Rendeld meg a Szimatsuli webshopban</text>
+      </g>`;
+  }
+  const svgDefs = `<defs>${K.defs().replace('SEED', fi % 97)}${dogDefs()}${setDefs()}</defs>`;
+  document.getElementById('stage').innerHTML = svgDefs + body + K.vignette(.9) + K.grain(t, .9) + post + end;
+  document.getElementById('logo').style.opacity = sec < .3 || sec >= B.end ? 0 : clamp((t - 300) / 300, 0, 1);
+  K.captions(t, window.CAPS);
+}};
+</script>
+</body></html>

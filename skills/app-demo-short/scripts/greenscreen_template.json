@@ -1,0 +1,156 @@
+{
+ "out": "out/greenscreen_SLUG.mp4",
+ "face": [
+  "raw/host_01.mp4"
+ ],
+ "script": "IDE Gazda szövege szóról szóra.",
+ "hook": {
+  "text": "EZ A WEBOLDAL ÜGYFELEKET VESZÍT"
+ },
+ "person": {
+  "scale": 0.38,
+  "corner": "right"
+ },
+ "scenes": [
+  {
+   "at": "így látja",
+   "src": "screen/old.mp4",
+   "src_in": 0.0,
+   "label": "RÉGI OLDAL",
+   "bad": true,
+   "bar": {
+    "url": "██████████.hu",
+    "secure": false
+   },
+   "zoom": [
+    {
+     "at": "flash lejátszó",
+     "z": 2.3,
+     "cx": 0.72,
+     "cy": 0.04
+    },
+    {
+     "at": "a böngésző",
+     "z": 1.0
+    }
+   ]
+  },
+  {
+   "at": "és így néz ki",
+   "src": "screen/new.mp4",
+   "src_in": 0.0,
+   "label": "ÚJ OLDAL",
+   "bar": {
+    "url": "ugyfela.vercel.app",
+    "secure": true
+   }
+  }
+ ],
+ "notes": [
+  {
+   "at": "apró betűk",
+   "dur": 1.4,
+   "kind": "circle",
+   "box": [
+    0.32,
+    0.105,
+    0.56,
+    0.16
+   ],
+   "label": "olvashatatlan"
+  },
+  {
+   "at": "szétcsúszott menü",
+   "dur": 1.4,
+   "kind": "circle",
+   "box": [
+    0.11,
+    0.085,
+    0.19,
+    0.1
+   ],
+   "label": "menü?"
+  },
+  {
+   "at": "flash",
+   "dur": 2.0,
+   "kind": "circle",
+   "box": [
+    0.54,
+    0.028,
+    0.35,
+    0.03
+   ],
+   "label": "évek óta halott"
+  },
+  {
+   "at": "nem biztonságos",
+   "dur": 1.8,
+   "kind": "circle",
+   "space": "out",
+   "box": [
+    0.05,
+    0.036,
+    0.62,
+    0.032
+   ]
+  },
+  {
+   "at": "konkurenciát",
+   "dur": 1.6,
+   "kind": "sticker",
+   "emoji": "🏃",
+   "text": "VISZLÁT!",
+   "pos": [
+    0.78,
+    0.3
+   ]
+  },
+  {
+   "at": "újragondolt",
+   "dur": 1.2,
+   "kind": "highlight",
+   "box": [
+    0.02,
+    0.238,
+    0.6,
+    0.1
+   ]
+  },
+  {
+   "at": "gyors",
+   "dur": 2.4,
+   "kind": "tag",
+   "text": "NEM GYORSÍTVA!"
+  },
+  {
+   "at": "három nap",
+   "dur": 2.2,
+   "kind": "bignum",
+   "text": "3 NAP",
+   "sub": "alatt kész",
+   "hide_captions": true
+  }
+ ],
+ "captions": {
+  "words_per_line": 3,
+  "keys": [
+   "nem",
+   "biztonságos",
+   "oldal"
+  ]
+ },
+ "music": {
+  "file": "~/video-assets/music/mixkit-738.mp3",
+  "db": -23
+ },
+ "cta": {
+  "lines": [
+   "Ilyen a te oldalad is?",
+   "Kommenteld: OLDAL",
+   "és átnézem a tiédet"
+  ],
+  "dur": 3.0
+ },
+ "max_len": 45
+}

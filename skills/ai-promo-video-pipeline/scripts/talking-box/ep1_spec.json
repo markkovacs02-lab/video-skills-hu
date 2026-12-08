@@ -1,0 +1,15 @@
+{"out": "oreg_tabla_ep1.mp4", "logo": "refs/vk_logo.png", "fps": 24, "music": null,
+ "caption_style": {"size": 58},
+ "shots": [
+  {"src": "clips/partA_lipsync.mp4", "in": 0.0, "dur": 10.9, "crop": [540, 960, 1.0], "zoom": "push", "jitter": 0, "flash": true,
+   "narration": {"file": "audio/partA.mp3", "text": "Én vagyok a biztosítéktáblád. Nyolcvanhétben születtem. Igen... olyan öreg. Tegnap a szomszéd sógora nyúlt belém. Csavarhúzóval. És egy sörrel.", "keys": ["BIZTOSÍTÉKTÁBLÁD", "NYOLCVANHÉTBEN", "ÖREG", "SÓGORA", "CSAVARHÚZÓVAL", "SÖRREL"], "lead": 0.0},
+   "captions": [{"text": "A BESZÉLŐ BIZTOSÍTÉKTÁBLA", "t": 0.0, "key": true, "yf": 0.20}],
+   "sfx": [{"file": "../sfx/mixkit_2908.mp3", "t": 0.0, "db": -12}]},
+  {"src": "clips/partB_lipsync.mp4", "in": 0.0, "dur": 10.8, "crop": [540, 960, 1.0], "zoom": "punch", "jitter": 2, "flash": false,
+   "narration": {"file": "audio/partB.mp3", "text": "Nézz rám! Kilóg a nullám! Ha bekapcsolod a bojlert... elájulok. Hívd a VillanyMesterot, mielőtt füstölni kezdek. Öt év garancia. Nekem már csak öt perc.", "keys": ["NÉZZ", "KILÓG", "NULLÁM", "ELÁJULOK", "VILLANYMESTEROT", "FÜSTÖLNI", "ÖT", "GARANCIA"], "lead": 0.0},
+   "badges": [{"text": "5 ÉV GARANCIA", "t": 8.2, "yf": 0.22}],
+   "sfx": [{"file": "../sfx/mixkit_1491.mp3", "t": 0.0, "db": -14}, {"file": "../sfx/mixkit_2198.mp3", "t": 8.2, "db": -12}]}
+ ],
+ "cta": {"lines": ["HÍVD, MIELŐTT FÜSTÖL", "+36 70 123 4567", "VillanyMester.hu", "5 év garancia · 4 órán belül visszahívunk"], "bg": "#0B1F3A", "accent": "#FFD400", "dur": 3.5,
+         "sfx": [{"file": "../sfx/mixkit_2150.mp3", "t": 0.0, "db": -10}]}
+}

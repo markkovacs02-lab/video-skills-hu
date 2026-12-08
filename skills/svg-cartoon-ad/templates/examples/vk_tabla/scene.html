@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face{font-family:Poppins;font-weight:600;src:url(../../../fonts/Poppins-SemiBold.ttf)}
+  @font-face{font-family:Poppins;font-weight:700;src:url(../../../fonts/Poppins-Bold.ttf)}
+  @font-face{font-family:Poppins;font-weight:800;src:url(../../../fonts/Poppins-ExtraBold.ttf)}
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Poppins,sans-serif}
+  #stage{position:absolute;inset:0}
+  #caps .cap{position:absolute;left:50%;top:1450px;transform-origin:50% 50%;white-space:nowrap;text-align:center}
+  #caps .cap span{display:inline-block;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:60px;line-height:1.18;padding:14px 32px 12px;border-radius:30px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);letter-spacing:-.3px}
+  #caps .cap b{display:inline-block;color:#6fe05a;font-weight:800;margin:0 4px}
+  #logo{position:absolute;left:44px;top:120px;padding:10px 18px;border-radius:26px;background:rgba(8,12,9,.72);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  #logo img{display:block;width:300px}
+</style></head><body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="logo"><img src="vk_logo.png"></div>
+<div id="caps"></div>
+<script src="timeline.js"></script>
+<script src="../../scripts/lib/anim.js"></script>
+<script src="../../scripts/lib/kit.js"></script>
+<script src="../../scripts/lib/chars/fusebox.js"></script>
+<script>
+const { tw, kf, E, clamp, osc, mouthAt } = A;
+const { layer, camAt, f2, rr, el, circ, path, lin, rad, shadow, rng, noise1, drift, shake, dust, smoke, spark } = K;
+const GREEN = '#6fe05a';
+// narration line starts (s) - must match spec.json
+const L1 = .35, L2 = 6.45, L3 = 11.5, L4 = 16.6, END = 19.4;
+const S = s => s * 1000;
+
+const CAPS = [
+  { t0: L1, t1: 2.25, html: 'Én vagyok a <b data-t="0.87">biztosítéktáblád.</b>' },
+  { t0: 2.37, t1: 3.95, html: '<b data-t="2.37">Nyolcvanhétben</b> születtem.' },
+  { t0: 4.27, t1: 6.25, html: 'Igen, olyan <b data-t="5.79">öreg.</b>' },
+  { t0: L2, t1: 8.62, html: 'Tegnap a szomszéd <b data-t="7.27">sógora</b><br>nyúlt belém.' },
+  { t0: 8.73, t1: 9.7, html: '<b data-t="8.73">Csavarhúzóval.</b>' },
+  { t0: 9.71, t1: 11.3, html: 'És egy <b data-t="10.55">sörrel.</b>' },
+  { t0: L3, t1: 12.36, html: '<b data-t="11.5">Nézz rám!</b>' },
+  { t0: 12.4, t1: 13.56, html: '<b data-t="12.4">Kilóg</b> a nullám!' },
+  { t0: 13.68, t1: 15.26, html: 'Ha bekapcsolod a <b data-t="14.52">bojlert,</b>' },
+  { t0: 15.36, t1: 16.48, html: '<b data-t="15.36">elájulok.</b>' },
+  { t0: L4, t1: 17.86, html: 'Hívd a <b data-t="17.0">VillanyMesterot,</b>' },
+  { t0: 17.92, t1: END, html: 'mielőtt <b data-t="18.32">füstölni</b> kezdek.' },
+];
+
+// ---------------- sets ----------------
+const setDefs = () => `
+  ${lin('wall', [[0, '#7d7458'], [.5, '#6a6249'], [1, '#403a2a']])}
+  <pattern id="paper" width="120" height="160" patternUnits="userSpaceOnUse">
+    <rect width="60" height="160" fill="#fff" opacity=".045"/>
+    <path d="M90 30 q14 22 0 44 q-14 -22 0 -44z M90 110 q10 16 0 32 q-10 -16 0 -32z" fill="#3a3423" opacity=".22"/>
+    <circle cx="30" cy="80" r="5" fill="#fff" opacity=".08"/><line x1="60" y1="0" x2="60" y2="160" stroke="#2d281b" stroke-width="2" opacity=".25"/></pattern>
+  ${lin('skirt', [[0, '#5a3b22'], [1, '#2e1c0f']])}
+  ${lin('floor', [[0, '#5e3d24'], [1, '#24160c']])}
+  ${lin('doorFrame', [[0, '#5a4630'], [1, '#3b2c1c']], 0, 0, 1, 0)}
+  ${lin('kWall', [[0, '#e7c98f'], [1, '#b98d53']])}
+  <pattern id="tiles" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#cfe3dc"/><rect x="2" y="2" width="76" height="76" rx="4" fill="#b7d6cc"/><path d="M8 10 h40" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/></pattern>
+  ${lin('boiler', [[0, '#9aa3a8'], [.22, '#f4f7f8'], [.55, '#e3e8ea'], [.85, '#b9c2c7'], [1, '#8a9398']], 0, 0, 1, 0)}
+  ${lin('counter', [[0, '#6e4b2e'], [1, '#3d2716']])}
+  ${lin('night', [[0, '#0e1a36'], [.7, '#2a3f6e'], [1, '#6a5a7a']])}
+  ${rad('bulbGlow', [[0, '#fff2c4', .95], [.25, '#ffd98a', .55], [1, '#ffb347', 0]])}
+  ${rad('pool', [[0, '#ffe2a6', .38], [.6, '#ffcf80', .12], [1, '#ffcf80', 0]])}
+  ${rad('kGlow', [[0, '#ffd48a', .6], [1, '#ffd48a', 0]])}
+  ${lin('sleeve', [[0, '#8b2b25'], [1, '#5a1813']], 0, 0, 0, 1)}
+  <pattern id="flannel" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(8)"><rect width="46" height="46" fill="#9e3029"/><rect width="46" height="12" fill="#2a1512" opacity=".45"/><rect width="12" height="46" fill="#2a1512" opacity=".45"/><rect x="28" width="4" height="46" fill="#e8c9a0" opacity=".35"/></pattern>
+  ${rad('skin', [[0, '#f7c6a0'], [.7, '#dd9c76'], [1, '#b8714f']], .4, .35, .7)}
+  ${lin('handle', [[0, '#ffd23a'], [.5, '#f0a800'], [1, '#8f6100']], 0, 0, 0, 1)}
+  ${lin('shaft', [[0, '#f0f3f5'], [.5, '#9aa3a8'], [1, '#5b6368']], 0, 0, 0, 1)}
+  ${lin('can', [[0, '#2f6b2f'], [.25, '#8fd06a'], [.5, '#3f8f3a'], [1, '#173a17']], 0, 0, 1, 0)}
+  ${lin('canTop', [[0, '#e9edf0'], [1, '#8d969c']], 0, 0, 1, 0)}
+  ${rad('endBg', [[0, '#123d1f'], [.55, '#08160d'], [1, '#030805']], .5, .38, .8)}
+  ${lin('pill', [[0, '#7cf06a'], [1, '#34a83a']])}
+  ${lin('badge', [[0, '#ffe24a'], [1, '#f2b200']])}
+`;
+// hanging bulb position (swings gently)
+const bulb = t => { const a = Math.sin(t * .0011) * 7 * Math.PI / 180; return [470 + Math.sin(a) * 520, -120 + Math.cos(a) * 520, a]; };
+
+function kitchen(t, boilerOn) {
+  // kitchen interior (seen through the doorway, and full frame for the boiler cut). World coords.
+  const on = boilerOn, hum = on ? Math.sin(t * .05) * .6 : 0;
+  let heat = '';
+  if (on) for (let i = 0; i < 4; i++) { const x = 940 + i * 36, ph = t * .004 + i; heat += path(`M${x} 560 q12 -30 0 -60 q-12 -30 0 -60 q12 -30 0 -60`, `stroke="#fff" stroke-width="5" fill="none" opacity="${f2(.18 + .12 * Math.sin(ph))}" transform="translate(${f2(Math.sin(ph) * 6)} ${f2(-(t * .06 + i * 40) % 40)})"`); }
+  return `
+    <rect x="640" y="-300" width="900" height="2400" fill="url(#kWall)"/>
+    <rect x="640" y="1080" width="900" height="300" fill="url(#tiles)"/>
+    <rect x="640" y="1072" width="900" height="10" fill="#8a6a44"/>
+    <rect x="640" y="1380" width="900" height="80" fill="url(#counter)"/><rect x="640" y="1380" width="900" height="10" fill="#a6784a"/>
+    <rect x="640" y="1460" width="900" height="700" fill="#4a3220"/>
+    ${[700, 880, 1060, 1240].map(x => rr(x, 1480, 160, 240, 8, 'fill="#5b3e28" stroke="#2e1d10" stroke-width="4"') + rr(x + 64, 1500, 32, 10, 5, 'fill="#c9b08a"')).join('')}
+    <rect x="640" y="-300" width="900" height="1380" filter="url(#plaster)" opacity=".35"/>
+    <g transform="translate(1180 330)">
+      ${rr(-14, -14, 268, 388, 8, 'fill="#6b4a2c" stroke="#2e1d10" stroke-width="5"')}
+      ${rr(0, 0, 240, 360, 2, 'fill="url(#night)"')}
+      ${circ(170, 90, 26, 'fill="#f4f1d8" opacity=".9"')}${circ(160, 84, 24, 'fill="url(#night)" opacity=".0"')}
+      ${[[40, 60], [90, 30], [200, 170], [60, 200], [140, 240]].map(([x, y]) => circ(x, y, 2.5, 'fill="#fff" opacity=".7"')).join('')}
+      <path d="M0 290 L40 250 L70 270 L120 220 L170 260 L240 230 V360 H0z" fill="#16233d"/>
+      ${[[20, 300], [60, 285], [140, 270], [190, 290]].map(([x, y]) => rr(x, y, 10, 14, 2, 'fill="#ffd27a" opacity=".85"')).join('')}
+      ${rr(114, 0, 12, 360, 2, 'fill="#6b4a2c"')}${rr(0, 174, 240, 12, 2, 'fill="#6b4a2c"')}
+      <path d="M-30 -30 C40 60 30 200 -20 390 L-40 390 L-40 -30z" fill="#b8563a"/><path d="M270 -30 C200 60 210 200 260 390 L280 390 L280 -30z" fill="#b8563a"/>
+      <path d="M-30 -30 C40 60 30 200 -20 390" stroke="#7a3322" stroke-width="6" fill="none"/>
+      ${rr(-60, -44, 360, 22, 10, 'fill="#4a3220"')}
+    </g>
+    <g transform="translate(700 560)">
+      ${rr(0, 0, 130, 14, 4, 'fill="#6b4a2c" stroke="#2e1d10" stroke-width="3"')}
+      ${[[10, '#c0632f', 46], [52, '#e9d9a8', 58], [96, '#7a9a4a', 40]].map(([x, c, h]) => rr(x, -h, 30, h, 8, `fill="${c}" stroke="#2e1d10" stroke-width="3"`) + rr(x + 4, -h - 10, 22, 12, 3, 'fill="#8a6a44" stroke="#2e1d10" stroke-width="3"') + rr(x + 6, -h + 8, 6, h - 16, 3, 'fill="#fff" opacity=".35"')).join('')}
+    </g>
+    <g transform="translate(760 330)">
+      ${circ(0, 0, 64, 'fill="#2e1d10"')}${circ(0, 0, 56, 'fill="#fbf4e2"')}
+      ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${f2(Math.cos(a) * 44)}" y1="${f2(Math.sin(a) * 44)}" x2="${f2(Math.cos(a) * 50)}" y2="${f2(Math.sin(a) * 50)}" stroke="#2e1d10" stroke-width="4"/>`; }).join('')}
+      <line x1="0" y1="0" x2="${f2(Math.cos(t * .0006) * 30)}" y2="${f2(Math.sin(t * .0006) * 30)}" stroke="#2e1d10" stroke-width="7" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="${f2(Math.cos(t * .006) * 44)}" y2="${f2(Math.sin(t * .006) * 44)}" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(1010 -40)">
+      <path d="M0 -300 V120" stroke="#2e1d10" stroke-width="5"/>
+      <path d="M-120 200 L-60 110 L60 110 L120 200Z" fill="#2f6b4f" stroke="#15301f" stroke-width="5"/>
+      ${el(0, 200, 120, 16, 'fill="#ffe3a0"')}
+      <path d="M-110 205 L-420 1300 L420 1300 L110 205Z" fill="#ffe0a0" opacity=".10" filter="url(#blur24)"/>
+    </g>
+    ${el(1000, 380, 330, 300, 'fill="url(#kGlow)"')}
+    <g transform="translate(${f2(hum)} 0)">
+      ${shadow(1030, 980, 150, 30, .35)}
+      ${rr(880, 440, 260, 560, 120, 'fill="#000" opacity=".25" filter="url(#blur12)" transform="translate(18 20)"')}
+      ${rr(870, 420, 260, 560, 120, 'fill="url(#boiler)" stroke="#3b3f42" stroke-width="7"')}
+      ${rr(890, 470, 40, 420, 20, 'fill="#fff" opacity=".45"')}
+      ${rr(935, 760, 130, 110, 18, 'fill="#dfe5e8" stroke="#3b3f42" stroke-width="5"')}
+      ${circ(975, 815, 26, 'fill="#c7cdd1" stroke="#3b3f42" stroke-width="5"')}<line x1="975" y1="815" x2="990" y2="796" stroke="#3b3f42" stroke-width="6" stroke-linecap="round"/>
+      ${circ(1035, 800, 11, `fill="${on ? '#ff3b2f' : '#5b2a26'}" ${on ? 'filter="url(#glow)"' : ''}`)}
+      <path d="M940 980 v90 M1060 980 v90" stroke="#8a8f92" stroke-width="16"/><path d="M940 980 v90" stroke="#c46b2c" stroke-width="16" opacity=".6"/>
+      ${heat}
+    </g>
+    <g transform="translate(1260 1380)">
+      ${el(0, 0, 110, 14, 'fill="#000" opacity=".35" filter="url(#blur6)"')}
+      <path d="M-80 0 C-90 -80 -60 -150 0 -150 C60 -150 90 -80 80 0Z" fill="#c0392b" stroke="#4a130c" stroke-width="6"/>
+      <path d="M-50 -20 C-60 -80 -40 -120 -10 -130" stroke="#fff" stroke-width="10" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M80 -40 L150 -110 L160 -96 L90 -20" fill="#a33124" stroke="#4a130c" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-50 -150 C-40 -210 40 -210 50 -150" stroke="#2b2b2b" stroke-width="14" fill="none"/>
+      ${rr(-20, -170, 40, 22, 8, 'fill="#2b2b2b"')}
+    </g>
+    <g transform="translate(700 1380)">
+      ${rr(0, -90, 110, 90, 10, 'fill="#e9e2cf" stroke="#3b3f42" stroke-width="5"')}${el(55, -90, 55, 10, 'fill="#cfc6b0" stroke="#3b3f42" stroke-width="4"')}
+      ${path('M18 -40 h74 M18 -24 h60', 'stroke="#b98d53" stroke-width="6" stroke-linecap="round"')}
+    </g>
+    <g transform="translate(760 1000)">
+      ${rr(-4, -4, 100, 150, 14, 'fill="#000" opacity=".3" filter="url(#blur6)"')}
+      ${rr(0, 0, 92, 142, 12, 'fill="#f1ede2" stroke="#3b3f42" stroke-width="5"')}
+      ${rr(26, 30, 40, 82, 8, 'fill="#d6d0c2" stroke="#3b3f42" stroke-width="4"')}
+      ${rr(30, on ? 34 : 70, 32, 38, 6, 'fill="#fbf8f0" stroke="#3b3f42" stroke-width="4"')}
+      ${circ(46, 20, 5, `fill="${on ? '#ff5a3a' : '#777'}"`)}
+    </g>`;
+}
+function hallway(t, cam, opt = {}) {
+  const [bx, by] = bulb(t), lightK = opt.light ?? 1;
+  const wallPath = 'M-400 -400 H1500 V1640 H-400 Z M790 520 V1640 H1130 V520 Z';
+  const kitchenLayer = `<g transform="${layer(cam, .62)}">${kitchen(t, opt.boilerOn)}</g>`;
+  const wallLayer = `<g transform="${layer(cam, 1)}">
+    <path d="${wallPath}" fill-rule="evenodd" fill="url(#wall)"/>
+    <path d="${wallPath}" fill-rule="evenodd" fill="url(#paper)"/>
+    <path d="${wallPath}" fill-rule="evenodd" filter="url(#plaster)" opacity=".5"/>
+    ${el(160, 1400, 160, 220, 'fill="#2b2415" opacity=".22" filter="url(#blur24)"')}${el(650, 380, 120, 60, 'fill="#2b2415" opacity=".18" filter="url(#blur24)"')}
+    <path d="M790 520 V1640 M1130 520 V1640" stroke="#1f160c" stroke-width="10"/>
+    ${rr(760, 490, 400, 42, 4, 'fill="url(#doorFrame)" stroke="#1f160c" stroke-width="5"')}${rr(760, 520, 34, 1130, 4, 'fill="url(#doorFrame)" stroke="#1f160c" stroke-width="5"')}
+    ${rr(768, 530, 8, 1110, 3, 'fill="#fff" opacity=".12"')}
+    <rect x="-400" y="1640" width="1160" height="60" fill="url(#skirt)"/><rect x="-400" y="1640" width="1160" height="6" fill="#8a603a" opacity=".6"/>
+    <rect x="-400" y="1700" width="1900" height="600" fill="url(#floor)"/>
+    <g stroke="#1b1008" stroke-width="3" opacity=".6">${Array.from({ length: 14 }, (_, i) => { const x = -300 + i * 120; return `<line x1="${x}" y1="1700" x2="${x + (x - 540) * .9}" y2="2300"/>`; }).join('')}<line x1="-400" y1="1780" x2="1500" y2="1780"/><line x1="-400" y1="1900" x2="1500" y2="1900"/></g>
+    <g transform="translate(40 470) rotate(-3)">
+      ${rr(6, 10, 200, 160, 6, 'fill="#000" opacity=".35" filter="url(#blur6)"')}
+      ${rr(0, 0, 200, 160, 6, 'fill="#5b3a1f" stroke="#2a1a0c" stroke-width="5"')}${rr(16, 16, 168, 128, 2, 'fill="#c9b48a"')}
+      <path d="M16 144 L70 80 L110 120 L140 96 L184 144Z" fill="#6f8a5a"/>${circ(146, 48, 14, 'fill="#e8c26a"')}
+      ${rr(16, 16, 168, 128, 2, 'fill="#fff" opacity=".08"')}
+    </g>
+    <g transform="translate(90 980) rotate(2)">
+      <path d="M60 -30 L60 0" stroke="#2a1a0c" stroke-width="3"/>${circ(60, -32, 5, 'fill="#8a8a8a"')}
+      ${rr(4, 6, 120, 170, 4, 'fill="#000" opacity=".3" filter="url(#blur6)"')}
+      ${rr(0, 0, 120, 170, 4, 'fill="#efe7d2" stroke="#6b5a3a" stroke-width="3"')}${rr(0, 0, 120, 40, 4, 'fill="#b7412c"')}
+      <text x="60" y="30" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="24" fill="#fff">1987</text>
+      ${Array.from({ length: 20 }, (_, i) => rr(10 + (i % 5) * 21, 52 + Math.floor(i / 5) * 28, 16, 18, 2, `fill="${i === 13 ? '#b7412c' : '#cfc3a6'}"`)).join('')}
+    </g>
+    ${rr(452, -400, 38, 1084, 8, 'fill="#8b8f86" stroke="#3a3c36" stroke-width="4"')}${rr(460, -400, 8, 1084, 4, 'fill="#fff" opacity=".25"')}
+    ${rr(-400, 832, 196 + 400, 34, 8, 'fill="#8b8f86" stroke="#3a3c36" stroke-width="4"')}
+    ${[-120, 60].map(x => rr(x, 824, 22, 50, 4, 'fill="#6f736b" stroke="#3a3c36" stroke-width="3"')).join('')}
+    ${rr(262, 710, 430, 610, 42, `fill="#000" opacity=".42" filter="url(#blur24)" transform="translate(${f2(40 - (bx - 470) * .15)} 36)"`)}
+    <path d="M470 -400 L${f2(bx)} ${f2(by - 60)}" stroke="#1a1510" stroke-width="5"/>
+  </g>`;
+  return { kitchenLayer, wallLayer, bx, by, lightK };
+}
+function lightPass(cam, bx, by, lightK, t) {
+  // warm light pool from the bulb + darkening away from it (multiplicative feel via dark overlay)
+  const L = layer(cam, 1);
+  return `<g transform="${L}">
+    <rect x="-400" y="-400" width="1900" height="2700" fill="#0b0703" opacity="${f2(.18 + (1 - lightK) * .7)}"/>
+    ${el(bx, by + 520, 820, 900, `fill="url(#pool)" opacity="${f2(lightK)}"`)}
+    <path d="M${f2(bx - 70)} ${f2(by + 40)} L${f2(bx - 520)} 1700 L${f2(bx + 520)} 1700 L${f2(bx + 70)} ${f2(by + 40)} Z" fill="#ffe0a0" opacity="${f2(.06 * lightK)}" filter="url(#blur24)"/>
+    ${circ(bx, by, 230, `fill="url(#bulbGlow)" opacity="${f2(lightK)}"`)}
+    ${rr(bx - 26, by - 70, 52, 34, 6, 'fill="#3a3024" stroke="#1a1510" stroke-width="4"')}
+    ${el(bx, by, 40, 48, `fill="${lightK > .3 ? '#fff8dc' : '#6d6450'}" stroke="#c9b27a" stroke-width="3"`)}${el(bx - 12, by - 12, 10, 16, 'fill="#fff" opacity=".8"')}
+    ${dust(t, 36, [bx - 420, by + 120, 840, 1200], 5)}
+  </g>`;
+}
+function foreground(cam, t) {
+  // blurred coat on a hook, nearest layer (depth 1.6) -> strong parallax + depth of field
+  return `<g transform="${layer(cam, 1.6)}" filter="url(#dof)" opacity=".95">
+    <path d="M-160 520 C-60 520 -20 600 -30 760 L-10 1500 C-40 1600 -180 1620 -260 1560 L-280 700 C-270 600 -230 530 -160 520Z" fill="#1d2230"/>
+    <path d="M-120 560 C-80 640 -70 900 -80 1450" stroke="#394257" stroke-width="18" fill="none" opacity=".7"/>
+    ${rr(-200, 470, 120, 40, 12, 'fill="#3a2a1a"')}
+  </g>`;
+}
+
+// ---------------- props ----------------
+function screwdriverHand(x, y, rot) {
+  return `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(rot)})">
+    <path d="M60 -70 L700 -120 L700 150 L60 110 Z" fill="url(#flannel)" stroke="#2a1512" stroke-width="7"/>
+    <path d="M60 -70 L700 -120 L700 -80 L70 -34z" fill="#fff" opacity=".08"/>
+    ${rr(30, -80, 60, 200, 26, 'fill="#7a221c" stroke="#2a1512" stroke-width="6"')}
+    <path d="M40 -60 C-40 -80 -110 -40 -120 10 C-126 50 -80 96 -10 100 L40 90 Z" fill="url(#skin)" stroke="#5a2d1c" stroke-width="7"/>
+    <path d="M-60 -50 C-90 -20 -96 20 -80 60" stroke="#b8714f" stroke-width="5" fill="none"/>
+    ${rr(-400, -10, 300, 26, 12, 'fill="url(#shaft)" stroke="#2f3336" stroke-width="5"')}
+    <path d="M-400 -10 L-440 3 L-400 16z" fill="#6b7378" stroke="#2f3336" stroke-width="4"/>
+    ${rr(-150, -34, 170, 74, 30, 'fill="url(#handle)" stroke="#3a2a00" stroke-width="6"')}
+    ${rr(-120, -30, 12, 66, 6, 'fill="#1a1a1a" opacity=".85"')}${rr(-80, -30, 12, 66, 6, 'fill="#1a1a1a" opacity=".85"')}
+    <path d="M-70 -40 C-40 -60 0 -50 10 -30 C-10 -10 -40 -8 -70 -40Z" fill="url(#skin)" stroke="#5a2d1c" stroke-width="6"/>
+    <path d="M-86 40 C-50 70 -10 70 10 50" fill="url(#skin)" stroke="#5a2d1c" stroke-width="6"/>
+  </g>`;
+}
+function beerHand(x, y, rot, t, t0) {
+  const drip = t > t0 ? Math.min(1, (t - t0) / 900) : 0;
+  return `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(rot)})">
+    <path d="M-60 -60 L-700 -40 L-700 170 L-60 120 Z" fill="url(#flannel)" stroke="#2a1512" stroke-width="7"/>
+    ${rr(-90, -76, 60, 210, 26, 'fill="#7a221c" stroke="#2a1512" stroke-width="6"')}
+    ${rr(-20, -150, 150, 290, 22, 'fill="url(#can)" stroke="#102810" stroke-width="7"')}
+    ${rr(-20, -150, 150, 34, 14, 'fill="url(#canTop)" stroke="#2f3336" stroke-width="5"')}
+    ${rr(-4, -60, 118, 96, 10, 'fill="#f3e7b6" stroke="#6a5a22" stroke-width="4"')}
+    <text x="55" y="0" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="40" fill="#2c4a1c">SÖR</text>
+    <text x="55" y="26" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="16" fill="#6a5a22">0,5 L</text>
+    ${rr(0, -130, 26, 250, 13, 'fill="#fff" opacity=".22"')}
+    <path d="M40 -150 c-20 -40 30 -50 40 -20 c20 -34 60 -10 40 20" fill="#fffbea" stroke="#d9c79a" stroke-width="4"/>
+    ${drip ? `<path d="M120 -140 q10 ${f2(20 + drip * 120)} 0 ${f2(40 + drip * 150)} q-10 -${f2(20 + drip * 100)} 0 -${f2(40 + drip * 150)}z" fill="#fff6d0" stroke="#d9c79a" stroke-width="3" opacity=".9"/>` : ''}
+    <path d="M-40 -80 C20 -110 60 -60 20 -20 L-40 -10Z" fill="url(#skin)" stroke="#5a2d1c" stroke-width="7"/>
+    ${[0, 1, 2, 3].map(i => `<path d="M-30 ${-30 + i * 44} C40 ${-40 + i * 44} 80 ${-20 + i * 44} 60 ${6 + i * 44} C40 ${16 + i * 44} 0 ${10 + i * 44} -30 ${10 + i * 44}Z" fill="url(#skin)" stroke="#5a2d1c" stroke-width="6"/>`).join('')}
+  </g>`;
+}
+
+// ---------------- end card ----------------
+function endCard(t) {
+  const a = t - S(END); if (a < 0) return '';
+  let s = `<rect width="1080" height="1920" fill="url(#endBg)"/>`;
+  // animated circuit traces
+  const r = rng(42); let tr = '';
+  for (let i = 0; i < 16; i++) {
+    const y = 160 + r() * 1650, x0 = r() < .5 ? -20 : 1100, dir = x0 < 0 ? 1 : -1, l1 = 120 + r() * 260, dy = (r() - .5) * 220, l2 = 120 + r() * 200;
+    const d = `M${x0} ${f2(y)} h${f2(dir * l1)} l${f2(dir * 60)} ${f2(dy)} h${f2(dir * l2)}`; const len = l1 + l2 + 120;
+    const k = clamp((a - i * 40) / 900, 0, 1);
+    tr += `<path d="${d}" stroke="${GREEN}" stroke-width="4" fill="none" opacity=".22" stroke-dasharray="${f2(len)}" stroke-dashoffset="${f2(len * (1 - E.outCubic(k)))}"/>`;
+    if (k >= 1) tr += circ(x0 + dir * (l1 + 60 + l2), y + dy, 8, `fill="${GREEN}" opacity="${f2(.35 + .25 * Math.sin(t * .006 + i))}"`);
+  }
+  s += tr;
+  s += el(540, 820, 520, 420, `fill="${GREEN}" opacity="${f2(.10 + .03 * Math.sin(t * .004))}" filter="url(#blur24)"`);
+  // logo (image) pop
+  const lk = E.outBack(clamp((a - 80) / 420, 0, 1));
+  s += `<g transform="translate(540 600) scale(${f2(lk)})"><image href="vk_logo_alpha.png" x="-390" y="-130" width="780" height="260"/></g>`;
+  // phone pill
+  const pt = t - S(19.9), pk = clamp(pt / 420, 0, 1), pulse = 1 + .03 * Math.sin(t * .01);
+  if (pt > 0) s += `<g transform="translate(540 960) scale(${f2(E.outBack(pk) * pulse)})">
+      ${rr(-420, -86, 840, 172, 86, `fill="${GREEN}" opacity=".45" filter="url(#blur24)"`)}
+      ${rr(-420, -86, 840, 172, 86, 'fill="url(#pill)" stroke="#0e3a12" stroke-width="6"')}
+      ${rr(-390, -74, 780, 54, 30, 'fill="#fff" opacity=".28"')}
+      <g transform="translate(-330 0)"><circle r="54" fill="#0c2e10"/><path d="M-20 -26 c6 -6 12 -4 14 2 l6 14 c2 6 -2 10 -6 12 c4 12 12 20 24 24 c2 -4 6 -8 12 -6 l14 6 c6 2 8 8 2 14 c-10 12 -30 10 -46 -6 c-16 -16 -24 -38 -20 -60z" fill="${GREEN}"/></g>
+      <text x="50" y="26" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="74" fill="#06210a">+36 20 123 4567</text></g>`;
+  const at = t - S(20.2), ak = clamp(at / 400, 0, 1);
+  if (at > 0) s += `<g opacity="${f2(ak)}" transform="translate(0 ${f2(20 * (1 - ak))})">
+      <text x="540" y="1150" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="50" fill="#e9f5ea">Pest  •  Nógrád  •  Heves</text>
+      <text x="540" y="1212" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="38" fill="#9fcfa4">Villanyszerelés, hibaelhárítás, felújítás</text></g>`;
+  return s;
+}
+
+// ---------------- character performance ----------------
+function perf(t) {
+  const m = mouthAt(t), sec = t / 1000;
+  const p = { t, m, open: 1, look: [0, 0], brow: 0, browAng: 0, frown: .55, sx: 1, sy: 1, rot: 0 };
+  const idle = osc(t, 2600, 1); p.sy = 1 + idle * .008; p.sx = 1 - idle * .008;
+  p.armL = [-300 + osc(t, 3100, 10), 180 + osc(t, 2300, 8)]; p.armR = [300 + osc(t, 2900, 10), 180 + osc(t, 2100, 8)];
+  p.open = A.blink(t, 3100, 2) * 1;
+  if (sec < L1) { p.open = .02; p.frown = .3; }
+  // wake up: anticipation squash -> stretch -> settle
+  p.sy *= kf(t, [[S(.25), 1], [S(.4), .9, 'outQuad'], [S(.56), 1.07, 'outQuad'], [S(.8), 1, 'outBack']]);
+  p.sx *= kf(t, [[S(.25), 1], [S(.4), 1.07, 'outQuad'], [S(.56), .95, 'outQuad'], [S(.8), 1, 'outBack']]);
+  p.brow = kf(t, [[S(.35), 0], [S(.5), .7], [S(1.6), .3], [S(2.3), .3], [S(2.45), 1], [S(3.9), .6], [S(4.3), -.2]]);
+  if (sec >= L1 && sec < .6) p.open = kf(t, [[S(L1), .02], [S(.52), 1.15, 'outBack']]);
+  // "en vagyok": right hand to chest
+  if (sec > .5 && sec < 2.3) { const k = E.inOutCubic(clamp((t - S(.5)) / 300, 0, 1)) * (1 - E.inOutCubic(clamp((t - S(2)) / 300, 0, 1))); p.armR = [300 - k * 150, 180 - k * 20]; }
+  // "87-ben": eyes glance at the sticker
+  if (sec > 2.3 && sec < 4.1) p.look = [kf(t, [[S(2.3), 0], [S(2.5), .9], [S(3.8), .9], [S(4.1), 0]]), kf(t, [[S(2.3), 0], [S(2.5), .9], [S(3.8), .9], [S(4.1), 0]])];
+  // "igen, olyan oreg": sigh + slump
+  if (sec > 4.2 && sec < L2) { const k = E.inOutCubic(clamp((t - S(4.2)) / 700, 0, 1)); p.open *= 1 - .4 * k; p.sy *= 1 - .05 * k; p.sx *= 1 + .03 * k; p.frown = .55 + .45 * k; p.armL = [-280, 220 + 30 * k]; p.armR = [280, 220 + 30 * k]; p.look = [-.3 * k, .5 * k]; }
+  // flashback
+  if (sec >= L2 && sec < L3) {
+    p.m = 0; p.look = [.8, 0]; p.frown = .7; p.open = A.blink(t, 2500, 1);
+    if (sec > 7.3) { p.look = [.9, .2]; p.brow = .6; p.sweat = clamp((t - S(7.4)) / 400, 0, 1); }
+    if (sec > 9.3) { const k = clamp((t - S(9.3)) / 120, 0, 1); p.eyes = 'wide'; p.hairUp = 1 - clamp((t - S(10.2)) / 500, 0, 1) * .6; p.m = .8 * k; p.brow = 1; p.sy *= kf(t, [[S(9.3), 1], [S(9.38), 1.12], [S(9.6), .94], [S(9.9), 1, 'outBack']]); }
+    if (sec > 9.9) { p.eyes = 'n'; p.look = [-.9, .3]; p.m = .25; p.frown = 1; p.browAng = 1; p.open = .8; }
+  }
+  if (sec >= L3 && sec < 13.6) { p.browAng = 1; p.brow = -.2; p.look = [0, 0]; p.frown = .9; p.hairUp = .3; p.armR = [260, 60]; p.armL = [-320, 120]; }
+  if (sec >= 12.38 && sec < 13.6) { p.look = [.6, 1]; p.armR = [230, 380]; }
+  // faint
+  if (sec >= 15.3 && sec < L4) {
+    const k = E.outBounce(clamp((t - S(15.45)) / 700, 0, 1)); p.eyes = sec > 15.5 ? 'spiral' : 'wide'; p.rot = -9 * k; p.tongue = k; p.frown = -.2;
+    p.sy *= 1 - .05 * k; p.armL = [-260, 320]; p.armR = [260, 330]; p.hairUp = .8 * (1 - k);
+  }
+  if (sec >= L4) {
+    const k = E.inOutCubic(clamp((t - S(L4)) / 500, 0, 1)); p.rot = -9 * (1 - k) - 2; p.open = .55 * A.blink(t, 2600, 4); p.frown = .8; p.browAng = -.5;
+    p.armR = [320 - 20 * k, 330 - 400 * k]; p.phone = k > .3; p.armL = [-280, 260];
+    if (sec > 17.9) { p.frown = 1; p.open = .45; p.look = [0, -.6]; p.sx *= 1 + .02 * Math.sin(t * .03) * (sec < 18.4 ? 1 : 0); }
+  }
+  return p;
+}
+
+// ---------------- frame ----------------
+window.SCENE = { update(t) {
+  const sec = t / 1000, fi = Math.round(t * 30 / 1000);
+  let cam, body = '', post = '', over = '';
+  const P = perf(t);
+  if (sec < L2) {                      // S1 establishing -> sticker punch -> sigh
+    cam = camAt(t, [[0, { x: 560, y: 1010, s: 1.0 }], [S(2.3), { x: 480, y: 930, s: 1.3 }], [S(2.37), { x: 480, y: 930, s: 1.3 }], [S(2.6), { x: 612, y: 925, s: 2.0 }, 'outBack'], [S(3.95), { x: 618, y: 928, s: 2.08 }, 'linear'], [S(4.5), { x: 480, y: 960, s: 1.35 }], [S(L2), { x: 472, y: 955, s: 1.42 }, 'linear']]);
+  } else if (sec < L3) {               // S2 flashback
+    cam = camAt(t, [[S(L2), { x: 520, y: 990, s: 1.4, r: -2 }], [S(L3), { x: 530, y: 985, s: 1.52, r: -2 }, 'linear']]);
+  } else if (sec < 13.6) {             // S3a/b close-up face, tilt to the loose neutral
+    cam = camAt(t, [[S(L3), { x: 470, y: 790, s: 2.35 }], [S(L3 + .22), { x: 470, y: 800, s: 2.0 }, 'outBack'], [S(12.38), { x: 470, y: 805, s: 2.05 }, 'linear'], [S(12.8), { x: 630, y: 1380, s: 1.9 }], [S(13.6), { x: 640, y: 1390, s: 2.0 }, 'linear']]);
+  } else if (sec < 15.3) {             // S3c kitchen boiler
+    cam = camAt(t, [[S(13.6), { x: 960, y: 900, s: 1.25 }], [S(15.3), { x: 990, y: 880, s: 1.4 }, 'linear']]);
+  } else if (sec < L4) {               // S3d faint
+    cam = camAt(t, [[S(15.3), { x: 480, y: 960, s: 1.55 }], [S(16.0), { x: 470, y: 980, s: 1.38 }, 'outCubic']]);
+  } else {                             // S4 phone + smoke
+    cam = camAt(t, [[S(L4), { x: 530, y: 960, s: 1.3 }], [S(END), { x: 510, y: 930, s: 1.45 }, 'linear']]);
+  }
+  // camera life: handheld drift + impact shakes
+  const [dx, dy] = drift(t, 5, .0007, 3); const sh1 = shake(t, S(9.35), 26), sh2 = shake(t, S(L3), 14, 260), sh3 = shake(t, S(15.45), 12, 500);
+  cam.x += dx + sh1[0] + sh2[0] + sh3[0]; cam.y += dy + sh1[1] + sh2[1] + sh3[1];
+
+  // light level (flicker when fainting, dim afterwards)
+  let lightK = 1;
+  if (sec >= 15.3 && sec < 16.1) lightK = [1, .2, .8, .1, .6, .05, .4, .1][Math.floor((t - S(15.3)) / 100)] ?? .2;
+  else if (sec >= 16.1 && sec < L4) lightK = .18;
+  else if (sec >= L4) lightK = .3 + .25 * clamp((t - S(L4)) / 1400, 0, 1) + (Math.floor(t / 70) % 13 === 0 ? -.15 : 0);
+
+  const boilerCut = sec >= 13.6 && sec < 15.3, boilerOn = sec >= 14.55;
+  if (boilerCut) {
+    body = `<g transform="${layer(cam, 1)}">${kitchen(t, boilerOn)}</g>
+      <rect width="1080" height="1920" fill="#1a0c02" opacity="${boilerOn ? .05 : .22}"/>
+      ${boilerOn ? `<rect width="1080" height="1920" fill="#ff7a2a" opacity="${f2(.06 + .03 * Math.sin(t * .03))}"/>` : ''}`;
+  } else {
+    const H = hallway(t, cam, { boilerOn });
+    const charLayer = `<g transform="${layer(cam, 1)}"><g transform="translate(470 980)">${window.fuseBox(P)}</g>
+      ${sec >= L4 ? smoke(t, S(17.85), 440, 660, 14, 3, 1.1) : ''}
+      ${sec < L2 ? smoke(t, S(4.75), 470, 690, 5, 9, .6, '#bfb59a') : ''}</g>`;
+    body = H.kitchenLayer + H.wallLayer + charLayer + lightPass(cam, H.bx, H.by, lightK, t) + foreground(cam, t);
+    // wire sparks in the close-up tilt
+    if (sec >= 12.38 && sec < 13.6) {
+      const we = [470 + 182 + Math.sin(t * .0017) * 10, 980 + 460 + Math.sin(t * .0023) * 6 + 20];
+      body += `<g transform="${layer(cam, 1)}">${spark(t, S(12.95), we[0], we[1], .9, 380, 3)}${spark(t, S(13.3), we[0], we[1], .7, 300, 8)}</g>`;
+    }
+    if (sec >= L2 && sec < L3) {
+      // flashback props: screwdriver hand from the right, beer hand from the left (screen space-ish, depth 1.2)
+      const hx = kf(t, [[S(7.2), 1500], [S(7.9), 1000, 'outCubic'], [S(8.8), 900], [S(9.3), 760, 'inBack'], [S(9.5), 800, 'outCubic'], [S(10.6), 1500, 'inCubic']]);
+      const hy = kf(t, [[S(7.2), 1060], [S(7.9), 1050], [S(9.3), 1040]]);
+      const bxh = kf(t, [[S(9.7), -400], [S(10.2), 250, 'outBack'], [S(11.2), 270, 'linear']]), brot = kf(t, [[S(9.9), 0], [S(10.5), -24, 'inOutCubic']]);
+      body += `<g transform="${layer(cam, 1.2)}">${screwdriverHand(hx, hy, -6)}${beerHand(bxh, 930, brot, t, S(10.4))}</g>`;
+      body += `<g transform="${layer(cam, 1)}">${spark(t, S(9.35), 470 + 0, 980 + 100, 1.4, 520, 11)}</g>`;
+      if (sec >= 9.35 && sec < 9.47) post += `<rect width="1080" height="1920" fill="#fff6c0" opacity=".55"/>`;
+    }
+  }
+  over = K.vignette(sec >= L2 && sec < L3 ? 1.35 : .95) + K.grain(t, sec >= L2 && sec < L3 ? 2.4 : 1);
+  // flashback look: sepia + frame burn + label
+  let fb = sec >= L2 && sec < L3;
+  const stamp = fb ? `<g transform="translate(90 330) rotate(-6)" opacity="${f2(clamp((t - S(L2)) / 250, 0, 1) * .92)}">
+      ${rr(0, 0, 300, 92, 10, 'fill="none" stroke="#f3e2b8" stroke-width="7"')}<text x="150" y="66" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="58" fill="#f3e2b8" letter-spacing="6">TEGNAP</text></g>
+      ${Array.from({ length: 5 }, (_, i) => { const x = (K.hash(fi * 7 + i) * 1080); return `<line x1="${f2(x)}" y1="0" x2="${f2(x + 6)}" y2="1920" stroke="#fff" stroke-width="2" opacity="${f2(K.hash(fi + i * 3) * .18)}"/>`; }).join('')}` : '';
+  // transitions: white flash into / out of flashback, black dip into kitchen cut
+  if (sec >= L2 && sec < L2 + .22) post += `<rect width="1080" height="1920" fill="#fff4d8" opacity="${f2(1 - (t - S(L2)) / 220)}"/>`;
+  if (sec >= L3 && sec < L3 + .12) post += `<rect width="1080" height="1920" fill="#fff" opacity="${f2(1 - (t - S(L3)) / 120)}"/>`;
+  // end card with electric wipe (peek + bubble live inside the wipe so they never float over the hallway)
+  let end = '';
+  if (sec >= END - .02) {
+    const wk = E.inOutCubic(clamp((t - S(END)) / 300, 0, 1)), xw = -300 + wk * 1700;
+    const bolt = `M${f2(xw)} -50 L${f2(xw - 120)} 500 L${f2(xw - 30)} 520 L${f2(xw - 190)} 1100 L${f2(xw - 90)} 1110 L${f2(xw - 300)} 1980`;
+    // tired panel peeks in bottom right, still smoking, delivers the last line
+    let pe = '';
+    const pk = E.outBack(clamp((t - S(19.45)) / 450, 0, 1));
+    if (t >= S(19.45)) {
+      const q = perf(t); q.phone = false; q.armR = [300, 200]; q.armL = [-300, 60 + Math.sin(t * .006) * 20]; q.rot = 0; q.open = .5 * A.blink(t, 2300, 7); q.frown = .9; q.browAng = -.6; q.look = [-.6, -.3];
+      pe += `<g transform="translate(${f2(1330 - 500 * pk)} 1650) rotate(-14) scale(.62)">${window.fuseBox(q)}${smoke(t, S(19.5), 0, -330, 12, 5, 1, '#c9cdd0')}</g>`;
+      const bk = clamp((t - S(19.55)) / 250, 0, 1);
+      if (bk > 0) pe += `<g transform="translate(380 1560) scale(${f2(E.outBack(bk))})">${rr(-300, -64, 600, 128, 64, 'fill="#f4f7f4" stroke="#0b1f10" stroke-width="6"')}<path d="M240 40 L320 90 L200 60z" fill="#f4f7f4" stroke="#0b1f10" stroke-width="6" stroke-linejoin="round"/><rect x="200" y="30" width="60" height="30" fill="#f4f7f4"/>
+        <text x="0" y="18" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="46" fill="#111">Nekem már csak <tspan fill="#1d8a2a" font-weight="800">5 perc.</tspan></text></g>`;
+    }
+    end = `<clipPath id="wipe"><path d="${bolt} L-800 1980 L-800 -50Z"/></clipPath><g clip-path="url(#wipe)">${endCard(t)}${pe}</g>
+      ${wk < 1 ? `<path d="${bolt}" stroke="#eaffd8" stroke-width="16" fill="none" filter="url(#glow)"/><path d="${bolt}" stroke="${GREEN}" stroke-width="40" fill="none" opacity=".35" filter="url(#blur12)"/>` : ''}`;
+    end += K.grain(t, .8);
+  }
+  const svgDefs = `<defs>${K.defs().replace('SEED', fi % 97)}${fuseBoxDefs()}${setDefs()}</defs>`;
+  const scene = fb ? `<g filter="url(#sepia)">${body}${over}</g>${stamp}` : body + over;
+  document.getElementById('stage').innerHTML = svgDefs + scene + post + end;
+  const logo = document.getElementById('logo'); logo.style.opacity = sec < .3 || sec >= END ? 0 : clamp((t - 300) / 300, 0, 1);
+  K.captions(t, CAPS);
+}};
+</script>
+</body></html>

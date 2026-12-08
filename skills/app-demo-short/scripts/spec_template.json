@@ -1,0 +1,19 @@
+{
+ "out": "out/appdemo_SZAKMA.mp4",
+ "face": ["raw/host_01.mp4"],
+ "screen": "screen/app.mp4",
+ "face_focus": [0.5, 0.40],
+ "script": "Megépítettem az appot egy SZAKMA cégnek, mielőtt felhívtam volna őket. ...",
+ "fix": {},
+ "hook": {"text": "MEGÉPÍTETTEM AZ APPJUKAT, MIELŐTT FELHÍVTAM ŐKET", "dur": 2.4, "y": 0.11},
+ "cut": {"max_gap": 0.3, "retake_words": 2, "jumpzoom": 1.08, "drop": []},
+ "screen_cues": [
+  {"at": "ez itt a", "until": "szolgáltatást", "mode": "split", "fit": "fill", "screen_in": 0.0},
+  {"at": "az egészet", "until": "pár óra alatt", "mode": "full", "screen_in": 9.5}
+ ],
+ "captions": {"words_per_line": 3, "keys": ["app", "ingyen"], "upper": true},
+ "music": {"file": "~/video-assets/music/mixkit-132.mp3", "db": -22},
+ "sfx": true,
+ "cta": {"lines": ["Neked is kell?", "Kommenteld: APP", "vagy írj üzenetet"], "dur": 3.0},
+ "max_len": 45
+}

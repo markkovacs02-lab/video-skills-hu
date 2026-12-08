@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face{font-family:Poppins;font-weight:600;src:url(../../../fonts/Poppins-SemiBold.ttf)}
+  @font-face{font-family:Poppins;font-weight:700;src:url(../../../fonts/Poppins-Bold.ttf)}
+  @font-face{font-family:Poppins;font-weight:800;src:url(../../../fonts/Poppins-ExtraBold.ttf)}
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Poppins,sans-serif}
+  #stage{position:absolute;inset:0}
+  #caps .cap{position:absolute;left:50%;top:1450px;transform-origin:50% 50%;white-space:nowrap;text-align:center}
+  #caps .cap span{display:inline-block;background:rgba(16,19,32,.72);color:#fff;font-weight:700;font-size:58px;line-height:1.18;padding:14px 32px 12px;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,.3);letter-spacing:-.3px}
+  #caps .cap b{display:inline-block;color:#5eead4;font-weight:800;margin:0 4px}
+</style></head><body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="caps"></div>
+<script src="timeline.js"></script>
+<script src="beats.js"></script>
+<script src="../../scripts/lib/anim.js"></script>
+<script src="../../scripts/lib/kit.js"></script>
+<script src="../../scripts/lib/chars/website.js"></script>
+<script>
+const { kf, E, clamp, osc, mouthAt } = A;
+const { layer, camAt: camAt0, f2, rr, el, circ, path, lin, rad, shadow, rng, drift, shake, dust, smoke, spark, hash } = K;
+const S = s => s * 1000, B = window.BEATS;
+const CONTACT = window.CONTACT || null;       // e-mail on the end card only once approved
+const camAt = (t, keys) => { const c = camAt0(t, keys), [dx, dy] = drift(t, 3, .0008, 7); c.x += dx; c.y += dy; const sh = shake(t, S(B.mobile), 20, 420); c.x += sh[0]; c.y += sh[1]; return c; };
+const setDefs = () => `
+  ${lin('shopWall', [[0, '#e8c9a0'], [1, '#b98d5e']])}
+  ${lin('shelf', [[0, '#8a5a36'], [1, '#4c2e18']])}
+  ${lin('bread', [[0, '#f0b76a'], [.5, '#d98c3a'], [1, '#9c5a1c']])}
+  ${lin('counter', [[0, '#6b3f22'], [1, '#2e1a0c']])}
+  ${lin('counterTop', [[0, '#e9e2d4'], [1, '#bdb3a0']])}
+  ${lin('board', [[0, '#2d3a33'], [1, '#1b241f']])}
+  ${lin('dusk', [[0, '#3a4a8a'], [.6, '#e0866a'], [1, '#f5c07a']])}
+  ${rad('pend', [[0, '#fff3c8', .9], [1, '#ffcf80', 0]])}
+  ${lin('phoneC', [[0, '#1c2030'], [1, '#0c0e16']])}
+  ${lin('compHero', [[0, '#ff7a59'], [1, '#ffb347']], 0, 0, 1, 1)}
+  ${lin('mag', [[0, '#dff3ff', .5], [1, '#9fd4ff', .2]])}
+  ${lin('endG', [[0, '#4338ca'], [.6, '#6d28d9'], [1, '#0f9d8f']], 0, 0, 1, 1)}
+  ${lin('ctaBtn', [[0, '#34e08a'], [1, '#12a860']])}
+  ${lin('cloud', [[0, '#8a93a8'], [1, '#5b6378']])}
+`;
+function shop(t, cam, bright) {
+  const far = layer(cam, .65), mid = layer(cam, .85);
+  const r = rng(4);
+  let loaves = '';
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) { const x = -60 + i * 150 + (row % 2) * 40, y = 330 + row * 190; loaves += `<g transform="translate(${x} ${y}) rotate(${(r() - .5) * 20})">${el(0, 0, 60, 30, 'fill="url(#bread)" stroke="#6b3a10" stroke-width="4"')}<path d="M-30 -10 l14 16 M-6 -14 l14 16 M18 -12 l12 14" stroke="#fbe0b0" stroke-width="5" stroke-linecap="round"/></g>`; }
+  return `<g transform="${far}" filter="url(#dof)">
+      <rect x="-500" y="-500" width="2100" height="2400" fill="url(#shopWall)"/><rect x="-500" y="-500" width="2100" height="2400" filter="url(#plaster)" opacity=".3"/>
+      ${[260, 450, 640].map(y => rr(-160, y + 30, 1000, 26, 6, 'fill="url(#shelf)"')).join('')}${loaves}
+      <g transform="translate(860 200)">${rr(-20, -20, 480, 760, 10, 'fill="#5a3620"')}${rr(0, 0, 440, 720, 4, 'fill="url(#dusk)"')}
+        <path d="M0 500 L80 430 L80 380 L160 380 L160 450 L260 400 L260 340 L360 340 L360 460 L440 420 V720 H0Z" fill="#2a2440"/>
+        ${[[100, 460], [200, 420], [300, 380], [330, 420]].map(([x, y]) => rr(x, y, 18, 24, 3, 'fill="#ffd27a"')).join('')}
+        ${rr(210, 0, 20, 720, 2, 'fill="#5a3620"')}</g>
+      <g transform="translate(-60 900) rotate(-2)">${rr(0, 0, 420, 300, 12, 'fill="url(#board)" stroke="#6b4a2c" stroke-width="16"')}
+        <text x="210" y="90" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="44" fill="#f4f1e8">Friss pogácsa</text>
+        <text x="210" y="160" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="36" fill="#f4d58a">Kakaós csiga</text>
+        <path d="M60 210 q150 -30 300 0" stroke="#f4f1e8" stroke-width="4" fill="none" opacity=".6"/></g>
+    </g>
+    <g transform="${mid}">
+      ${[300, 780].map(x => `<path d="M${x} -500 V-40" stroke="#2a1a0c" stroke-width="5"/><path d="M${x - 70} 40 L${x - 40} -40 L${x + 40} -40 L${x + 70} 40Z" fill="#2f6b4f" stroke="#15301f" stroke-width="5"/>${el(x, 40, 70, 12, 'fill="#ffe3a0"')}${el(x, 300, 420, 380, `fill="url(#pend)" opacity="${f2(.55 + bright * .35)}"`)}`).join('')}
+    </g>
+    <g transform="${layer(cam, 1)}">
+      <rect x="-500" y="1380" width="2100" height="60" fill="url(#counterTop)"/><rect x="-500" y="1380" width="2100" height="8" fill="#fff" opacity=".5"/>
+      <rect x="-500" y="1440" width="2100" height="900" fill="url(#counter)"/>
+      ${[-300, 100, 500, 900].map(x => rr(x, 1480, 340, 500, 12, 'fill="none" stroke="#8a5a36" stroke-width="6"')).join('')}
+      <g transform="translate(900 1380)">${rr(-120, -150, 240, 150, 16, 'fill="#3a3f4a" stroke="#15181f" stroke-width="6"')}${rr(-90, -130, 180, 54, 8, 'fill="#9fe8c4"')}<text x="0" y="-92" text-anchor="middle" font-family="DejaVu Sans Mono" font-weight="700" font-size="30" fill="#0b3a24">0 Ft</text>
+        ${[0, 1, 2, 3].map(i => rr(-90 + i * 46, -60, 36, 26, 5, 'fill="#c9cfdc"')).join('')}</g>
+      <g transform="translate(140 1380)">${el(0, 0, 60, 12, 'fill="#000" opacity=".3"')}<path d="M-50 0 C-50 -60 50 -60 50 0Z" fill="#d9b34a" stroke="#6b4e08" stroke-width="5"/>${circ(0, -52, 9, 'fill="#6b4e08"')}</g>
+    </g>
+    <rect width="1080" height="1920" fill="#1a1030" opacity="${f2(.28 - bright * .22)}"/>`;
+}
+const ringIcon = (x, y, s, col = '#34e08a', o = 1) => `<g transform="translate(${f2(x)} ${f2(y)}) scale(${f2(s)})" opacity="${f2(o)}">${circ(0, 0, 44, `fill="${col}" stroke="#0b3a24" stroke-width="5"`)}<path d="M-16 -20 c5 -5 10 -3 11 2 l5 11 c2 5 -2 8 -5 10 c3 9 10 16 19 19 c2 -3 5 -7 10 -5 l11 5 c5 2 6 6 2 11 c-8 9 -24 8 -37 -5 c-13 -13 -19 -30 -16 -48z" fill="#fff"/>
+  <path d="M30 -30 q10 10 0 20 M38 -38 q18 18 0 36" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+function competitor(t, x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    ${rr(-200, -400, 400, 800, 56, 'fill="#000" opacity=".35" filter="url(#blur12)" transform="translate(12 16)"')}
+    ${rr(-200, -400, 400, 800, 56, 'fill="url(#phoneC)"')}${rr(-186, -386, 372, 772, 46, 'fill="#fff8f2"')}
+    <path d="M-186 -340 Q-186 -386 -140 -386 H140 Q186 -386 186 -340 V-60 Q0 -10 -186 -60Z" fill="url(#compHero)"/>
+    <text x="0" y="-200" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="40" fill="#fff">Konkurencia</text>
+    <text x="0" y="-150" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="24" fill="#fff">Hívjon most!</text>
+    ${rr(-130, 20, 260, 70, 35, 'fill="#ff7a59"')}<text x="0" y="66" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="28" fill="#fff">Hívás</text>
+    ${[0, 1, 2].map(i => rr(-150, 130 + i * 70, 300, 50, 12, 'fill="#f1e6de"')).join('')}
+    ${rr(-60, -374, 120, 24, 12, 'fill="#101320"')}</g>`;
+}
+function webPerf(t) {
+  const sec = t / 1000, m = mouthAt(t);
+  const p = { t, m, open: A.blink(t, 2800, 1), look: [0, 0], brow: 0, browAng: 0, frown: .5, droop: .6, mode: 0, sx: 1, sy: 1, rot: osc(t, 3200, 1.5), counter: 17 };
+  const idle = osc(t, 2000, 1); p.sy = 1 + idle * .012; p.sx = 1 - idle * .01;
+  if (sec < B.w2) { p.droop = 0; p.frown = -.3; p.brow = .6; }                       // "Szia!" - hopeful
+  if (sec >= B.y2009 && sec < B.mobile) { p.droop = 1; p.frown = .9; p.look = [-.6, -.4]; }
+  if (sec >= B.mobile && sec < B.google) {
+    const a = t - S(B.mobile); p.sx *= kf(a, [[0, 1], [140, .62, 'inQuad'], [400, .7], [700, .66]]); p.sy *= kf(a, [[0, 1], [140, 1.25, 'inQuad'], [400, 1.18], [700, 1.2]]);
+    p.eyes = 'wide'; p.brow = 1; p.crack = clamp(a / 200, 0, 1); p.frown = 1;
+  }
+  if (sec >= B.google && sec < B.comp) { p.look = [kf(t, [[S(B.google), -1], [S(B.google + 1.2), 1]]), -.3]; p.brow = .8; p.droop = .3; }
+  if (sec >= B.comp && sec < B.fix) { p.droop = 1; p.frown = 1; p.look = [1, 0]; p.rot -= 4; }
+  if (sec >= B.fix) {
+    const k = E.inOutCubic(clamp((t - S(B.fix)) / 900, 0, 1)); p.mode = k; p.droop = 0; p.frown = -1 * k; p.brow = .6;
+    p.sy *= kf(t, [[S(B.fix), 1], [S(B.fix + .15), .85], [S(B.fix + .55), 1.12], [S(B.fix + 1.0), 1, 'outBack']]); p.sx *= kf(t, [[S(B.fix), 1], [S(B.fix + .15), 1.12], [S(B.fix + .55), .92], [S(B.fix + 1.0), 1, 'outBack']]);
+    if (sec > B.calls) p.eyes = (sec - B.calls) % 2 < 1.2 ? 'happy' : 'n';
+    p.counter = 17 + Math.floor(Math.max(0, t - S(B.calls)) * .9);
+  }
+  return p;
+}
+function endCard(t) {
+  const a = t - S(B.end); if (a < 0) return '';
+  let s = `<rect width="1080" height="1920" fill="url(#endG)"/>`;
+  for (let i = 0; i < 16; i++) { const x = (i * 211) % 1080, y = (i * 353) % 1920; s += `<g transform="translate(${x} ${f2(y - (a * .03 + i * 13) % 80)})" opacity=".12">${rr(-50, -34, 100, 68, 12, 'fill="none" stroke="#fff" stroke-width="5"')}${rr(-38, -20, 44, 8, 4, 'fill="#fff"')}${rr(-38, -4, 70, 6, 3, 'fill="#fff"')}</g>`; }
+  const hk = E.outBack(clamp((a - 100) / 420, 0, 1));
+  s += `<g transform="translate(540 330) scale(${f2(hk)})"><text x="0" y="0" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="92" fill="#fff">Régi a weboldalad?</text>
+    <text x="0" y="90" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="48" fill="#d9f7f1">Megmutatjuk, mi fogja vissza.</text></g>`;
+  const q = { ...webPerf(t), mode: 1, eyes: 'happy', frown: -1, droop: 0, rot: osc(t, 2400, 2), m: mouthAt(t) };
+  const pk = E.outBack(clamp((a - 250) / 500, 0, 1));
+  s += `<g transform="translate(540 ${f2(1010 + 600 * (1 - pk))}) scale(.62)">${window.website(q)}</g>`;
+  const ck = E.outBack(clamp((a - 700) / 420, 0, 1)), pulse = 1 + .03 * Math.sin(t * .01);
+  s += `<g transform="translate(540 1420) scale(${f2(ck * pulse)})">${rr(-380, -80, 760, 160, 80, 'fill="#34e08a" opacity=".45" filter="url(#blur24)"')}${rr(-380, -80, 760, 160, 80, 'fill="url(#ctaBtn)" stroke="#06331c" stroke-width="6"')}${rr(-350, -68, 700, 50, 28, 'fill="#fff" opacity=".3"')}
+    <text x="0" y="${CONTACT ? -2 : 24}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${CONTACT ? 52 : 66}" fill="#06331c">${CONTACT ? 'Írj nekünk:' : 'Írj nekünk még ma!'}</text>
+    ${CONTACT ? `<text x="0" y="50" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="40" fill="#06331c">${CONTACT}</text>` : ''}</g>`;
+  const lk = clamp((a - 1000) / 400, 0, 1);
+  s += `<text x="540" y="1590" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="44" fill="#fff" opacity="${f2(lk)}">Weboldal kisvállalkozásoknak • Budapest</text>`;
+  return s;
+}
+window.SCENE = { update(t) {
+  const sec = t / 1000, fi = Math.round(t * 30 / 1000);
+  const P = webPerf(t), bright = sec >= B.fix ? clamp((t - S(B.fix)) / 800, 0, 1) : 0;
+  let cam;
+  if (sec < B.mobile) cam = camAt(t, [[0, { x: 540, y: 1000, s: 1.0 }], [S(B.y2009), { x: 540, y: 960, s: 1.12 }], [S(B.y2009 + .25), { x: 540, y: 900, s: 1.3 }, 'outBack'], [S(B.mobile), { x: 540, y: 920, s: 1.34 }, 'linear']]);
+  else if (sec < B.comp) cam = camAt(t, [[S(B.mobile), { x: 540, y: 960, s: 1.0 }], [S(B.comp), { x: 540, y: 960, s: 1.06 }, 'linear']]);
+  else if (sec < B.fix) cam = camAt(t, [[S(B.comp), { x: 620, y: 960, s: .9 }], [S(B.fix), { x: 600, y: 960, s: .95 }, 'linear']]);
+  else cam = camAt(t, [[S(B.fix), { x: 540, y: 960, s: 1.0 }], [S(B.fix + 1), { x: 540, y: 940, s: 1.12 }], [S(B.end), { x: 540, y: 930, s: 1.2 }, 'linear']]);
+  const charX = sec >= B.comp && sec < B.fix ? 330 : 540, charY = 900;
+  const scaleC = sec >= B.comp && sec < B.fix ? .8 : 1;
+  let body = shop(t, cam, bright) + `<g transform="${layer(cam, 1)}">`;
+  // 2009 calendar gag: a page flutters down + dust
+  if (sec >= B.y2009 && sec < B.mobile) { const a = t - S(B.y2009), y = 260 + a * .35, rot = Math.sin(a * .008) * 20; body += `<g transform="translate(${f2(760 + Math.sin(a * .004) * 60)} ${f2(y)}) rotate(${f2(rot)})">${rr(-80, -60, 160, 130, 6, 'fill="#fff" stroke="#999" stroke-width="3"')}${rr(-80, -60, 160, 36, 6, 'fill="#c0392b"')}<text x="0" y="38" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="48" fill="#222">2009</text></g>${smoke(t, S(B.y2009), 540, 560, 8, 3, .9, '#d9cfb8')}`; }
+  // the character
+  body += `<g transform="translate(${charX} ${charY}) scale(${scaleC})">${window.website(P)}</g>`;
+  // mobile gag: a phone frame slams around him, bits fall off
+  if (sec >= B.mobile && sec < B.google) {
+    const a = t - S(B.mobile), fy = kf(a, [[0, -1400], [160, 0, 'inQuad']]);
+    body += `<g transform="translate(540 ${f2(900 + fy)})">${rr(-230, -470, 460, 940, 60, 'fill="none" stroke="#101320" stroke-width="36"')}${rr(-70, -450, 140, 26, 13, 'fill="#101320"')}</g>`;
+    for (let i = 0; i < 6; i++) { const r = rng(i + 1), a2 = Math.max(0, a - 160), x = 540 + (r() < .5 ? -1 : 1) * (240 + r() * 60), y = 700 + r() * 300 + a2 * a2 * .0012, rot = a2 * (r() - .5) * .6; body += `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(rot)})">${rr(-40, -26, 80, 52, 6, `fill="${['#d9d2b0', '#1a3cff', '#ffd400', '#a0141e', '#39ff14', '#c7bd92'][i]}" stroke="#333" stroke-width="3"`)}</g>`; }
+  }
+  // google gag: a magnifier sweeps across and never stops on him
+  if (sec >= B.google && sec < B.comp) {
+    const a = (t - S(B.google)) / (S(B.comp) - S(B.google)), mx = -200 + a * 1500, my = 520 + Math.sin(a * 9) * 90;
+    body += `<g transform="translate(${f2(mx)} ${f2(my)}) rotate(-30)">${circ(0, 0, 130, 'fill="url(#mag)" stroke="#2a3244" stroke-width="22"')}${rr(-20, 140, 40, 200, 18, 'fill="#2a3244"')}${el(-40, -50, 40, 20, 'fill="#fff" opacity=".6" transform="rotate(-30)"')}</g>`;
+    body += `<g transform="translate(540 330)">${rr(-360, -46, 720, 92, 46, 'fill="#fff" stroke="#c9cfdc" stroke-width="4"')}<text x="-300" y="16" font-family="Poppins" font-weight="600" font-size="38" fill="#555">pékség a közelben</text>${circ(300, 0, 26, 'fill="none" stroke="#4285f4" stroke-width="7"')}</g>`;
+  }
+  // competitor gag: calls fly past him into the competitor's phone, a rain cloud over him
+  if (sec >= B.comp && sec < B.fix) {
+    body += competitor(t, 800, 900, .78);
+    for (let i = 0; i < 5; i++) { const a = ((t - S(B.comp)) / 1400 + i / 5) % 1, x = -80 + a * 900, y = 650 + Math.sin(a * 6 + i) * 120 + i * 30; body += ringIcon(x, y, .8, '#34e08a', Math.min(1, a * 4) * (1 - Math.max(0, a - .85) * 6)); }
+    body += `<g transform="translate(330 ${f2(420 + osc(t, 1200, 8))})">${el(0, 0, 130, 60, 'fill="url(#cloud)"')}${el(-70, 10, 70, 44, 'fill="url(#cloud)"')}${el(70, 12, 70, 40, 'fill="url(#cloud)"')}
+      ${Array.from({ length: 7 }, (_, i) => { const a = ((t / 500) + i / 7) % 1; return `<line x1="${-90 + i * 30}" y1="${f2(40 + a * 200)}" x2="${-96 + i * 30}" y2="${f2(64 + a * 200)}" stroke="#8fc7ff" stroke-width="5" stroke-linecap="round" opacity="${f2(1 - a)}"/>`; }).join('')}</g>`;
+  }
+  // transformation: sparkle swirl + stars
+  if (sec >= B.fix - .1 && sec < B.fix + 1.4) {
+    const a = t - S(B.fix - .1), r = rng(Math.floor(a / 33) + 3);
+    for (let i = 0; i < 26; i++) { const ang = i / 26 * Math.PI * 2 + a * .006, rad_ = 380 - a * .12 + Math.sin(i) * 40; body += `<g transform="translate(${f2(540 + Math.cos(ang) * rad_)} ${f2(900 + Math.sin(ang) * rad_ * 1.2)}) rotate(${f2(a * .3 + i * 20)})" opacity="${f2(clamp(1 - a / 1500, 0, 1))}"><path d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5Z" fill="${i % 3 ? '#fff6b0' : '#5eead4'}"/></g>`; }
+    if (a > 300 && a < 420) body += `<rect x="-500" y="-500" width="2100" height="2900" fill="#fff" opacity=".45"/>`;
+  }
+  // calls now come to him + notifications
+  if (sec >= B.calls) {
+    for (let i = 0; i < 4; i++) { const a = ((t - S(B.calls)) / 1300 + i / 4) % 1, x = 1150 - a * 620, y = 500 + Math.sin(a * 5 + i) * 140 + i * 40; body += ringIcon(x, y, .75 * (1 - a * .5), '#34e08a', Math.min(1, a * 5) * (1 - Math.max(0, a - .8) * 5)); }
+    ['Új ajánlatkérés!', 'Új hívás', 'Új ajánlatkérés!'].forEach((txt, i) => { const k = E.outBack(clamp((t - S(B.calls) - i * 380) / 350, 0, 1)); if (k > 0) body += `<g transform="translate(${760} ${360 + i * 110}) scale(${f2(k)})">${rr(-230, -40, 460, 80, 20, 'fill="#fff" stroke="#e1e5f0" stroke-width="3"')}${circ(-190, 0, 22, 'fill="#34e08a"')}<text x="-150" y="12" font-family="Poppins" font-weight="700" font-size="30" fill="#1e2330">${txt}</text></g>`; });
+  }
+  body += `</g>`;
+  const grade = sec < B.fix ? `<rect width="1080" height="1920" fill="#3a3f55" opacity=".18"/>` : '';
+  let end = '';
+  if (sec >= B.end - .02) { const k = E.inOutCubic(clamp((t - S(B.end)) / 400, 0, 1)); end = `<clipPath id="wp"><rect x="0" y="${f2(1920 * (1 - k))}" width="1080" height="1920"/></clipPath><g clip-path="url(#wp)">${endCard(t)}</g>`; }
+  const svgDefs = `<defs>${K.defs().replace('SEED', fi % 97)}${websiteDefs()}${setDefs()}</defs>`;
+  document.getElementById('stage').innerHTML = svgDefs + body + grade + K.vignette(.8) + K.grain(t, .8) + end;
+  K.captions(t, window.CAPS);
+}};
+</script>
+</body></html>

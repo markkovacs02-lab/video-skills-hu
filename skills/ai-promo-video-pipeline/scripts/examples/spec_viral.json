@@ -1,0 +1,331 @@
+{
+ "out": "demo1_villanymester_30s_v2_viral.mp4",
+ "logo": "refs/vk_logo.png",
+ "fps": 24,
+ "music": null,
+ "caption_style": {
+  "size": 58
+ },
+ "shots": [
+  {
+   "src": "clips/vk_tabla.mp4",
+   "in": 0.0,
+   "dur": 1.2,
+   "crop": [
+    540,
+    1100,
+    1.15
+   ],
+   "zoom": "punch",
+   "jitter": 3,
+   "flash": true,
+   "captions": [
+    {
+     "text": "KIVERTE A",
+     "t": 0.0,
+     "key": true,
+     "yf": 0.38
+    },
+    {
+     "text": "BIZTOSÍTÉKOT?",
+     "t": 0.35,
+     "key": true,
+     "yf": 0.46
+    }
+   ],
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_2908.mp3",
+     "t": 0.0,
+     "db": -10
+    },
+    {
+     "file": "../sfx/mixkit_1491.mp3",
+     "t": 0.0,
+     "db": -14
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_hero_precise.mp4",
+   "in": 0.0,
+   "dur": 4.2,
+   "crop": [
+    620,
+    900,
+    1.0
+   ],
+   "zoom": "push",
+   "jitter": 0,
+   "flash": false,
+   "narration": {
+    "file": "audio/d1_l01.mp3",
+    "text": "VillanyMester. Teljes elektromos kivitelezés egy kézből.",
+    "keys": [
+     "VILLANYMESTER",
+     "EGY",
+     "KÉZBŐL"
+    ],
+    "lead": 0.1
+   },
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_2531.mp3",
+     "t": 0.0,
+     "db": -16
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_tabla.mp4",
+   "in": 1.5,
+   "dur": 6.0,
+   "crop": [
+    500,
+    1150,
+    1.3
+   ],
+   "zoom": "punch",
+   "jitter": 0,
+   "flash": false,
+   "narration": {
+    "file": "audio/d1_l02.mp3",
+    "text": "Elosztótábla, felújítás, okosotthon, LED. Tisztán, szabvány szerint.",
+    "keys": [
+     "ELOSZTÓTÁBLA",
+     "FELÚJÍTÁS",
+     "OKOSOTTHON",
+     "LED",
+     "SZABVÁNY"
+    ],
+    "lead": 0.1
+   },
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_1491.mp3",
+     "t": 0.0,
+     "db": -14
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_felujitas.mp4",
+   "in": 0.5,
+   "dur": 1.5,
+   "crop": [
+    700,
+    1150,
+    1.25
+   ],
+   "zoom": "punch",
+   "jitter": 2,
+   "flash": false,
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_2350.mp3",
+     "t": 0.0,
+     "db": -14
+    },
+    {
+     "file": "../sfx/mixkit_1660.mp3",
+     "t": 1.2,
+     "db": -14
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_ev.mp4",
+   "in": 0.0,
+   "dur": 5.5,
+   "crop": [
+    560,
+    1000,
+    1.05
+   ],
+   "zoom": "push",
+   "jitter": 0,
+   "flash": false,
+   "narration": {
+    "file": "audio/d1_l04.mp3",
+    "text": "Elektromos autó töltő? Beszereltetné? Mi telepítjük, és holnap már tölthet.",
+    "keys": [
+     "TÖLTŐ",
+     "HOLNAP",
+     "TÖLTHET"
+    ],
+    "lead": 0.1
+   },
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_1491.mp3",
+     "t": 0.0,
+     "db": -14
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_ev.mp4",
+   "in": 4.5,
+   "dur": 1.2,
+   "crop": [
+    520,
+    1150,
+    1.35
+   ],
+   "zoom": "punch",
+   "jitter": 2,
+   "flash": false,
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_2531.mp3",
+     "t": 0.0,
+     "db": -16
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_felujitas.mp4",
+   "in": 2.4,
+   "dur": 5.4,
+   "crop": [
+    640,
+    1100,
+    1.15
+   ],
+   "zoom": "push",
+   "jitter": 0,
+   "flash": false,
+   "narration": {
+    "file": "audio/d1_l03.mp3",
+    "text": "Új építésnél és felújításnál is: vésés, kábelezés, bekötés.",
+    "keys": [
+     "ÚJ",
+     "FELÚJÍTÁSNÁL",
+     "BEKÖTÉS"
+    ],
+    "lead": 0.1
+   },
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_2350.mp3",
+     "t": 0.0,
+     "db": -14
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_hero_calm.mp4",
+   "in": 0.0,
+   "dur": 5.0,
+   "crop": [
+    560,
+    900,
+    1.0
+   ],
+   "zoom": "push",
+   "jitter": 0,
+   "flash": false,
+   "narration": {
+    "file": "audio/d1_l05.mp3",
+    "text": "Öt év garancia a munkára, négy órán belül visszahívjuk. Hívjon most.",
+    "keys": [
+     "ÖT",
+     "GARANCIA",
+     "NÉGY",
+     "HÍVJON"
+    ],
+    "lead": 0.1
+   },
+   "badges": [
+    {
+     "text": "  5 ÉV GARANCIA  ",
+     "t": 0.2,
+     "yf": 0.22
+    },
+    {
+     "text": "  4 ÓRÁN BELÜL VISSZAHÍVJUK  ",
+     "t": 1.9,
+     "yf": 0.29
+    }
+   ],
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_2198.mp3",
+     "t": 0.2,
+     "db": -12
+    },
+    {
+     "file": "../sfx/mixkit_2198.mp3",
+     "t": 1.9,
+     "db": -12
+    }
+   ]
+  },
+  {
+   "src": "clips/vk_hero_precise.mp4",
+   "in": 4.0,
+   "dur": 2.0,
+   "crop": [
+    640,
+    980,
+    1.2
+   ],
+   "zoom": "punch",
+   "jitter": 3,
+   "flash": true,
+   "captions": [
+    {
+     "text": "-20%",
+     "t": 0.0,
+     "key": true,
+     "yf": 0.36
+    },
+    {
+     "text": "a becsült árból, okt. 31-ig",
+     "t": 0.25,
+     "key": false,
+     "yf": 0.47
+    }
+   ],
+   "sfx": [
+    {
+     "file": "../sfx/mixkit_2908.mp3",
+     "t": 0.0,
+     "db": -10
+    }
+   ]
+  }
+ ],
+ "cta": {
+  "lines": [
+   "HÍVJON MOST",
+   "+36 70 123 4567",
+   "VillanyMester.hu",
+   "Pest, Nógrád, Heves megye"
+  ],
+  "bg": "#0B1F3A",
+  "accent": "#FFD400",
+  "dur": 3.0,
+  "sfx": [
+   {
+    "file": "../sfx/mixkit_2150.mp3",
+    "t": 0.0,
+    "db": -10
+   },
+   {
+    "file": "../sfx/mixkit_1660.mp3",
+    "t": 0.6,
+    "db": -14
+   }
+  ]
+ },
+ "finish": {
+  "grain": 10,
+  "soften": 0.6,
+  "crf": 19
+ },
+ "ambience": {
+  "file": "../sfx/mixkit_39.mp3",
+  "db": -26
+ }
+}

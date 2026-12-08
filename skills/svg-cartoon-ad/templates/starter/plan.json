@@ -1,0 +1,22 @@
+{
+ "name": "starter_ad", "scene": "scene.html", "fps": 30,
+ "voice": {"engine": "edge", "voice": "hu-HU-TamasNeural", "rate": "+0%", "pitch": "+0Hz"},
+ "lead": 0.35, "tail": 3.0,
+ "lines": [
+  {"id": "l01", "text": "Szia! Én vagyok a biztosítéktáblád.", "gap": 0},
+  {"id": "l02", "text": "Ha lecsapok, az üzenet neked szól.", "gap": 0.4},
+  {"id": "l03", "text": "Hívd a szakembert, mielőtt baj lesz!", "gap": 0.4}
+ ],
+ "captions": [
+  {"line": "l01", "key": [4]},
+  {"line": "l02", "key": [1]},
+  {"line": "l03", "key": [2], "t1": "end"}
+ ],
+ "beats": {"l2": ["l02", 0], "zap": ["l02", "lecsapok,"], "end": ["l03", -1, 0.35, "end"]},
+ "sfx": [
+  {"file": "../../sfx/boing.wav", "t": 0.25, "db": -16, "max": 0.45},
+  {"file": "../../sfx/zap.wav", "beat": "zap", "off": 0, "db": -6, "max": 0.6},
+  {"file": "../../sfx/riser.wav", "beat": "end", "off": -0.8, "db": -14, "max": 0.8}
+ ],
+ "loudnorm": "-16", "crf": 18
+}

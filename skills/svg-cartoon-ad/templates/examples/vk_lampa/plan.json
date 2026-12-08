@@ -1,0 +1,306 @@
+{
+ "name": "villanymester_villogo_lampa",
+ "scene": "scene.html",
+ "fps": 30,
+ "voice": {
+  "engine": "edge",
+  "voice": "hu-HU-TamasNeural",
+  "rate": "-8%",
+  "pitch": "-14Hz"
+ },
+ "lead": 0.6,
+ "tail": 3.4,
+ "lines": [
+  {
+   "id": "n1",
+   "text": "Egy csendes este.",
+   "gap": 0,
+   "voice": {
+    "voice": "hu-HU-TamasNeural",
+    "rate": "-8%",
+    "pitch": "-14Hz"
+   }
+  },
+  {
+   "id": "n2",
+   "text": "Egy átlagos nappali.",
+   "gap": 0.4,
+   "voice": {
+    "voice": "hu-HU-TamasNeural",
+    "rate": "-8%",
+    "pitch": "-14Hz"
+   }
+  },
+  {
+   "id": "n3",
+   "text": "Aztán a lámpa...",
+   "gap": 0.6,
+   "voice": {
+    "voice": "hu-HU-TamasNeural",
+    "rate": "-8%",
+    "pitch": "-14Hz"
+   }
+  },
+  {
+   "id": "n4",
+   "text": "villogni kezd.",
+   "gap": 0.25,
+   "voice": {
+    "voice": "hu-HU-TamasNeural",
+    "rate": "-8%",
+    "pitch": "-14Hz"
+   }
+  },
+  {
+   "id": "lamp1",
+   "text": "Nyugi, nem szellem vagyok.",
+   "gap": 2.8,
+   "voice": {
+    "voice": "hu-HU-NoemiNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz"
+   }
+  },
+  {
+   "id": "lamp2",
+   "text": "Csak kilazult egy vezetékem.",
+   "gap": 0.3,
+   "voice": {
+    "voice": "hu-HU-NoemiNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz"
+   }
+  },
+  {
+   "id": "n5",
+   "text": "Villogó lámpa?",
+   "gap": 0.6,
+   "voice": {
+    "voice": "hu-HU-TamasNeural",
+    "rate": "-8%",
+    "pitch": "-14Hz"
+   }
+  },
+  {
+   "id": "n6",
+   "text": "Lecsapó biztosíték?",
+   "gap": 0.2,
+   "voice": {
+    "voice": "hu-HU-TamasNeural",
+    "rate": "-8%",
+    "pitch": "-14Hz"
+   }
+  },
+  {
+   "id": "n7",
+   "text": "Hívd a VillanyMesterot!",
+   "gap": 0.35,
+   "voice": {
+    "voice": "hu-HU-TamasNeural",
+    "rate": "-8%",
+    "pitch": "-14Hz"
+   }
+  }
+ ],
+ "captions": [
+  {
+   "line": "n3"
+  },
+  {
+   "line": "n4",
+   "key": [
+    0,
+    1
+   ]
+  },
+  {
+   "line": "lamp1",
+   "key": [
+    1,
+    2
+   ]
+  },
+  {
+   "line": "lamp2",
+   "key": [
+    1
+   ]
+  },
+  {
+   "line": "n5",
+   "key": [
+    0,
+    1
+   ]
+  },
+  {
+   "line": "n6",
+   "key": [
+    0,
+    1
+   ]
+  },
+  {
+   "line": "n7",
+   "key": [
+    2
+   ],
+   "t1": "end"
+  }
+ ],
+ "beats": {
+  "n1": [
+   "n1",
+   0
+  ],
+  "n2": [
+   "n2",
+   0
+  ],
+  "l2": [
+   "n3",
+   0,
+   -0.1
+  ],
+  "flicker": [
+   "n4",
+   "villogni"
+  ],
+  "hiss": [
+   "n4",
+   "villogni",
+   1.2
+  ],
+  "catCut": [
+   "n4",
+   "villogni",
+   1.4
+  ],
+  "l3": [
+   "lamp1",
+   0,
+   -0.15
+  ],
+  "loose": [
+   "lamp2",
+   "kilazult"
+  ],
+  "hand": [
+   "n5",
+   0,
+   -0.2
+  ],
+  "fixed": [
+   "n6",
+   "biztosíték?",
+   0.1
+  ],
+  "end": [
+   "n7",
+   -1,
+   0.3,
+   "end"
+  ]
+ },
+ "sfx": [
+  {
+   "file": "../../sfx/drone.wav",
+   "t": 0,
+   "db": -20,
+   "max": 4
+  },
+  {
+   "file": "../../sfx/braam.wav",
+   "beat": "n1",
+   "off": -0.3,
+   "db": -8,
+   "max": 2.6
+  },
+  {
+   "file": "../../sfx/braam.wav",
+   "beat": "flicker",
+   "off": 0,
+   "db": -6,
+   "max": 2.6
+  },
+  {
+   "file": "../../sfx/zap.wav",
+   "beat": "flicker",
+   "off": 0,
+   "db": -10,
+   "max": 0.5
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "flicker",
+   "off": 0.3,
+   "db": -8,
+   "max": 0.4
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "flicker",
+   "off": 0.9,
+   "db": -8,
+   "max": 0.4
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "flicker",
+   "off": 1.6,
+   "db": -8,
+   "max": 0.4
+  },
+  {
+   "file": "../../sfx/hiss.wav",
+   "beat": "hiss",
+   "off": 0,
+   "db": -6,
+   "max": 0.9
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "loose",
+   "off": 0,
+   "db": -8,
+   "max": 0.4
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "hand",
+   "off": 0,
+   "db": -12,
+   "max": 0.8
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2531.mp3",
+   "beat": "fixed",
+   "off": -0.05,
+   "db": -2,
+   "max": 0.4
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2908.mp3",
+   "beat": "fixed",
+   "off": 0,
+   "db": -12,
+   "max": 1.2
+  },
+  {
+   "file": "../../sfx/hum.wav",
+   "beat": "end",
+   "off": 0,
+   "db": -18,
+   "max": 1.0
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2150.mp3",
+   "beat": "end",
+   "off": 0.1,
+   "db": -7,
+   "max": 1.5
+  }
+ ],
+ "loudnorm": "-16",
+ "crf": 18
+}

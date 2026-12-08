@@ -1,0 +1,328 @@
+{
+ "name": "villanymester_hosszabbito_hugo",
+ "scene": "scene.html",
+ "fps": 30,
+ "voice": {
+  "engine": "edge",
+  "voice": "hu-HU-TamasNeural",
+  "rate": "+6%",
+  "pitch": "+18Hz"
+ },
+ "lead": 0.35,
+ "tail": 3.2,
+ "lines": [
+  {
+   "id": "l01",
+   "text": "Szia, Hugó vagyok, a hosszabbító.",
+   "gap": 0
+  },
+  {
+   "id": "l02",
+   "text": "Ma reggel bedugtak belém egy vízforralót.",
+   "gap": 0.25
+  },
+  {
+   "id": "l03",
+   "text": "Aztán egy mikrót.",
+   "gap": 0.35
+  },
+  {
+   "id": "l04",
+   "text": "Egy olajsütőt.",
+   "gap": 0.2
+  },
+  {
+   "id": "l05",
+   "text": "Egy hősugárzót.",
+   "gap": 0.2
+  },
+  {
+   "id": "l06",
+   "text": "És három töltőt.",
+   "gap": 0.2
+  },
+  {
+   "id": "l07",
+   "text": "Én erre nem vagyok méretezve.",
+   "gap": 0.5
+  },
+  {
+   "id": "l08",
+   "text": "Érzed ezt a szagot?",
+   "gap": 0.3
+  },
+  {
+   "id": "l09",
+   "text": "Az én vagyok.",
+   "gap": 0.2
+  },
+  {
+   "id": "l10",
+   "text": "Ha kevés a konnektor, ne engem hosszabbíts!",
+   "gap": 0.5
+  },
+  {
+   "id": "l11",
+   "text": "Hívd a VillanyMesterot.",
+   "gap": 0.2
+  }
+ ],
+ "captions": [
+  {
+   "line": "l01",
+   "key": [
+    1
+   ]
+  },
+  {
+   "line": "l02",
+   "key": [
+    5
+   ],
+   "br": 3
+  },
+  {
+   "line": "l03",
+   "key": [
+    2
+   ]
+  },
+  {
+   "line": "l04",
+   "key": [
+    1
+   ]
+  },
+  {
+   "line": "l05",
+   "key": [
+    1
+   ]
+  },
+  {
+   "line": "l06",
+   "key": [
+    2
+   ]
+  },
+  {
+   "line": "l07",
+   "key": [
+    4
+   ]
+  },
+  {
+   "line": "l08",
+   "key": [
+    3
+   ]
+  },
+  {
+   "line": "l09",
+   "key": [
+    1
+   ]
+  },
+  {
+   "line": "l10",
+   "key": [
+    4,
+    5,
+    6
+   ],
+   "br": 3
+  },
+  {
+   "line": "l11",
+   "key": [
+    2
+   ],
+   "t1": "end"
+  }
+ ],
+ "beats": {
+  "kettle": [
+   "l02",
+   "vízforralót"
+  ],
+  "micro": [
+   "l03",
+   "mikrót"
+  ],
+  "fryer": [
+   "l04",
+   "olajsütőt"
+  ],
+  "heater": [
+   "l05",
+   "hősugárzót"
+  ],
+  "chargers": [
+   "l06",
+   "töltőt"
+  ],
+  "l3": [
+   "l07",
+   0,
+   -0.1
+  ],
+  "smell": [
+   "l08",
+   "szagot"
+  ],
+  "burst": [
+   "l10",
+   "ne"
+  ],
+  "end": [
+   "l11",
+   -1,
+   0.35,
+   "end"
+  ]
+ },
+ "sfx": [
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2531.mp3",
+   "beat": "kettle",
+   "off": -0.02,
+   "db": -4,
+   "max": 0.4
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2531.mp3",
+   "beat": "micro",
+   "off": -0.02,
+   "db": -4,
+   "max": 0.4
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2531.mp3",
+   "beat": "fryer",
+   "off": -0.02,
+   "db": -4,
+   "max": 0.4
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2531.mp3",
+   "beat": "heater",
+   "off": -0.02,
+   "db": -4,
+   "max": 0.4
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2531.mp3",
+   "beat": "chargers",
+   "off": -0.02,
+   "db": -4,
+   "max": 0.4
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "kettle",
+   "off": 0,
+   "db": -12,
+   "max": 0.3
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "micro",
+   "off": 0,
+   "db": -12,
+   "max": 0.3
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "fryer",
+   "off": 0,
+   "db": -12,
+   "max": 0.3
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "heater",
+   "off": 0,
+   "db": -12,
+   "max": 0.3
+  },
+  {
+   "file": "../../sfx/crackle.wav",
+   "beat": "chargers",
+   "off": 0,
+   "db": -12,
+   "max": 0.3
+  },
+  {
+   "file": "../../sfx/hum.wav",
+   "beat": "micro",
+   "off": 0.2,
+   "db": -22,
+   "max": 1.8
+  },
+  {
+   "file": "../../sfx/hum.wav",
+   "beat": "heater",
+   "off": 0.2,
+   "db": -20,
+   "max": 1.8
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "l3",
+   "off": -0.1,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../sfx/hiss.wav",
+   "beat": "smell",
+   "off": 0,
+   "db": -14,
+   "max": 1.6
+  },
+  {
+   "file": "../../sfx/riser.wav",
+   "beat": "burst",
+   "off": -0.8,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../sfx/boing.wav",
+   "beat": "burst",
+   "off": 0,
+   "db": -10,
+   "max": 0.45
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1485.mp3",
+   "beat": "burst",
+   "off": 0.05,
+   "db": -10,
+   "max": 0.5
+  },
+  {
+   "file": "../../sfx/zap.wav",
+   "beat": "burst",
+   "off": 0,
+   "db": -10,
+   "max": 0.5
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2150.mp3",
+   "beat": "end",
+   "off": 0,
+   "db": -7,
+   "max": 1.5
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1660.mp3",
+   "beat": "end",
+   "off": 0.45,
+   "db": -14,
+   "max": 0.6
+  }
+ ],
+ "loudnorm": "-16",
+ "crf": 18
+}

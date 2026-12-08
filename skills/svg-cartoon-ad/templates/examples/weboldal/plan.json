@@ -1,0 +1,246 @@
+{
+ "name": "weboldal_kisvallalkozas",
+ "scene": "scene.html",
+ "fps": 30,
+ "voice": {
+  "engine": "edge",
+  "voice": "hu-HU-NoemiNeural",
+  "rate": "+2%",
+  "pitch": "+0Hz"
+ },
+ "lead": 0.35,
+ "tail": 2.3,
+ "lines": [
+  {
+   "id": "w1",
+   "text": "Szia!",
+   "gap": 0
+  },
+  {
+   "id": "w2",
+   "text": "Én vagyok a céged weboldala.",
+   "gap": 0.25
+  },
+  {
+   "id": "w3",
+   "text": "Kétezer-kilenc óta nem változtam.",
+   "gap": 0.35
+  },
+  {
+   "id": "w4",
+   "text": "Mobilon szétesek.",
+   "gap": 0.35
+  },
+  {
+   "id": "w5",
+   "text": "A Google nem talál.",
+   "gap": 0.35
+  },
+  {
+   "id": "w6",
+   "text": "Az ügyfelek meg inkább a konkurenciát hívják.",
+   "gap": 0.35
+  },
+  {
+   "id": "w7",
+   "text": "Pedig csak egy kis ráncfelvarrás kell,",
+   "gap": 0.45
+  },
+  {
+   "id": "w8",
+   "text": "és újra hozom a hívásokat!",
+   "gap": 0.2
+  },
+  {
+   "id": "w9",
+   "text": "Írj, és megmutatjuk, mi fogja vissza a mostani oldaladat.",
+   "gap": 0.4
+  }
+ ],
+ "captions": [
+  {
+   "line": "w1",
+   "key": [
+    0
+   ]
+  },
+  {
+   "line": "w2",
+   "key": [
+    4
+   ]
+  },
+  {
+   "line": "w3",
+   "key": [
+    0
+   ]
+  },
+  {
+   "line": "w4",
+   "key": [
+    1
+   ]
+  },
+  {
+   "line": "w5",
+   "key": [
+    1
+   ]
+  },
+  {
+   "line": "w6",
+   "key": [
+    5
+   ],
+   "br": 3
+  },
+  {
+   "line": "w7",
+   "key": [
+    4
+   ]
+  },
+  {
+   "line": "w8",
+   "key": [
+    4
+   ]
+  }
+ ],
+ "beats": {
+  "w2": [
+   "w2",
+   0,
+   -0.05
+  ],
+  "y2009": [
+   "w3",
+   0
+  ],
+  "mobile": [
+   "w4",
+   0,
+   -0.05
+  ],
+  "google": [
+   "w5",
+   0,
+   -0.15
+  ],
+  "comp": [
+   "w6",
+   0,
+   -0.15
+  ],
+  "fix": [
+   "w7",
+   "ráncfelvarrás",
+   -0.1
+  ],
+  "calls": [
+   "w8",
+   "hívásokat!"
+  ],
+  "end": [
+   "w9",
+   0,
+   -0.15
+  ]
+ },
+ "sfx": [
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1485.mp3",
+   "beat": "w2",
+   "off": -0.3,
+   "db": -12,
+   "max": 0.5
+  },
+  {
+   "file": "../../sfx/thud.wav",
+   "beat": "y2009",
+   "off": 0.1,
+   "db": -12,
+   "max": 0.35
+  },
+  {
+   "file": "../../sfx/thud.wav",
+   "beat": "mobile",
+   "off": 0.16,
+   "db": -4,
+   "max": 0.35
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2908.mp3",
+   "beat": "mobile",
+   "off": 0.14,
+   "db": -12,
+   "max": 1.0
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "google",
+   "off": 0,
+   "db": -12,
+   "max": 0.8
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "comp",
+   "off": 0,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../sfx/riser.wav",
+   "beat": "fix",
+   "off": -0.6,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2198.mp3",
+   "beat": "fix",
+   "off": 0.25,
+   "db": -12,
+   "max": 1.2
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1485.mp3",
+   "beat": "calls",
+   "off": 0,
+   "db": -12,
+   "max": 0.5
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1660.mp3",
+   "beat": "calls",
+   "off": 0.38,
+   "db": -14,
+   "max": 0.5
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1660.mp3",
+   "beat": "calls",
+   "off": 0.76,
+   "db": -14,
+   "max": 0.5
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1491.mp3",
+   "beat": "end",
+   "off": 0,
+   "db": -10,
+   "max": 1.0
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1485.mp3",
+   "beat": "end",
+   "off": 0.7,
+   "db": -12,
+   "max": 0.5
+  }
+ ],
+ "loudnorm": "-16",
+ "crf": 18
+}

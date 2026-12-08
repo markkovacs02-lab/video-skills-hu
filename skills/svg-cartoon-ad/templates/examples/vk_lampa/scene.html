@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face{font-family:Poppins;font-weight:600;src:url(../../../fonts/Poppins-SemiBold.ttf)}
+  @font-face{font-family:Poppins;font-weight:700;src:url(../../../fonts/Poppins-Bold.ttf)}
+  @font-face{font-family:Poppins;font-weight:800;src:url(../../../fonts/Poppins-ExtraBold.ttf)}
+  @font-face{font-family:Bebas;src:url(../../../fonts/BebasNeue-Regular.ttf)}
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Poppins,sans-serif}
+  #stage{position:absolute;inset:0}
+  #caps .cap{position:absolute;left:50%;top:1450px;transform-origin:50% 50%;white-space:nowrap;text-align:center}
+  #caps .cap span{display:inline-block;background:rgba(0,0,0,.66);color:#fff;font-weight:700;font-size:60px;line-height:1.18;padding:14px 32px 12px;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,.35);letter-spacing:-.3px}
+  #caps .cap b{display:inline-block;color:#ffd54a;font-weight:800;margin:0 4px}
+  #logo{position:absolute;left:44px;top:200px;padding:10px 18px;border-radius:26px;background:rgba(8,12,9,.8)}
+  #logo img{display:block;width:280px}
+</style></head><body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="logo"><img src="../vk_tabla/vk_logo.png"></div>
+<div id="caps"></div>
+<script src="timeline.js"></script>
+<script src="beats.js"></script>
+<script src="../../scripts/lib/anim.js"></script>
+<script src="../../scripts/lib/kit.js"></script>
+<script src="../../scripts/lib/chars/lamp.js"></script>
+<script>
+const { kf, E, clamp, osc, mouthAt } = A;
+const { layer, camAt: camAt0, f2, rr, el, circ, path, lin, rad, shadow, rng, drift, shake, dust, smoke, spark, hash } = K;
+const S = s => s * 1000, B = window.BEATS, GREEN = '#6fe05a';
+const MOUNT = [540, -160];
+const flickering = sec => sec >= B.flicker && sec < B.fixed;
+// light level of the lamp: steady, then horror flicker, then unstable while talking, then fixed + warm
+function lightAt(t) {
+  const sec = t / 1000;
+  if (sec < B.flicker) return 1;
+  if (sec >= B.fixed) return 1;
+  const f = Math.floor(t / 70), h = hash(f * 3.1);
+  if (sec < B.l3) return h < .45 ? .05 : h < .6 ? .4 : 1;            // violent flicker
+  return h < .12 ? .15 : .75 + .25 * hash(f * 7.7);                   // talking: nervous buzz
+}
+const camAt = (t, keys) => {
+  const c = camAt0(t, keys), sec = t / 1000, [dx, dy] = drift(t, flickering(sec) && sec < B.l3 ? 10 : 3, .0012, 2); c.x += dx; c.y += dy;
+  const sh = shake(t, S(B.flicker), 22, 600), sh2 = shake(t, S(B.hiss), 16, 400); c.x += sh[0] + sh2[0]; c.y += sh[1] + sh2[1]; return c;
+};
+const setDefs = () => `
+  ${lin('nWall', [[0, '#2b3a55'], [.6, '#223049'], [1, '#141c2e']])}
+  <pattern id="nPaper" width="70" height="70" patternUnits="userSpaceOnUse"><path d="M35 8 q10 14 0 28 q-10 -14 0 -28z" fill="#fff" opacity=".04"/></pattern>
+  ${lin('nFloor', [[0, '#3a2c2a'], [1, '#151012']])}
+  ${lin('nSofa', [[0, '#7a3148'], [1, '#3e1624']])}
+  ${lin('nSofaTop', [[0, '#9a4260'], [1, '#5a2236']])}
+  ${lin('moonSky', [[0, '#0a1024'], [1, '#26345e']])}
+  ${rad('moonGlow', [[0, '#cfe0ff', .6], [1, '#cfe0ff', 0]])}
+  ${lin('moonBeam', [[0, '#bcd4ff', .35], [1, '#bcd4ff', 0]])}
+  ${rad('warm', [[0, '#ffcf80', .55], [1, '#ffcf80', 0]])}
+  ${rad('catFur', [[0, '#5b5f6a'], [1, '#23252c']], .4, .3, .8)}
+  ${lin('glove', [[0, '#2c3a2c'], [1, '#101810']])}
+  ${lin('shaft', [[0, '#f0f3f5'], [.5, '#9aa3a8'], [1, '#5b6368']], 0, 0, 0, 1)}
+  ${lin('handleG', [[0, '#8df07a'], [1, '#2e8a2e']], 0, 0, 0, 1)}
+  ${rad('endBg', [[0, '#0f2a16'], [.6, '#050b07'], [1, '#000']], .5, .42, .8)}
+  ${lin('pill', [[0, '#7cf06a'], [1, '#34a83a']])}
+  ${lin('badge', [[0, '#ffe24a'], [1, '#f2b200']])}
+`;
+function cat(t, p) {
+  // p: { awake 0..1, fright 0..1, purr }
+  const fr = p.fright || 0, aw = p.awake || 0, br = osc(t, 2600, 1);
+  const arch = fr * 60, eyesOpen = aw > .5, glow = p.glow || 0;
+  let spikes = ''; if (fr > .1) for (let i = 0; i < 16; i++) { const a = Math.PI + i / 15 * Math.PI, x = Math.cos(a) * 150, y = -100 - arch + Math.sin(a) * (90 + arch * .6); spikes += `<path d="M${f2(x - 10)} ${f2(y)} L${f2(x + Math.cos(a) * 34 * fr)} ${f2(y + Math.sin(a) * 34 * fr)} L${f2(x + 10)} ${f2(y)}Z" fill="#3a3d46"/>`; }
+  const tail = `<path d="M140 -40 C${f2(230 + fr * 20)} ${f2(-60 - fr * 120)} ${f2(210 + osc(t, 1400, 20))} ${f2(-180 - fr * 160)} ${f2(170 + fr * 20)} ${f2(-200 - fr * 200)}" stroke="#2a2c33" stroke-width="${f2(34 + fr * 20)}" fill="none" stroke-linecap="round"/>`;
+  const eye = s => eyesOpen
+    ? `${el(s * 36, -186 - arch, 20, fr > .5 ? 24 : 16, `fill="${glow > .5 ? '#d8ff6a' : '#b9d94a'}" ${glow > .5 ? 'filter="url(#glow)"' : ''}`)}${el(s * 36, -186 - arch, fr > .5 ? 4 : 7, fr > .5 ? 20 : 14, 'fill="#101010"')}${circ(s * 36 + 6, -192 - arch, 4, 'fill="#fff"')}`
+    : `<path d="M${s * 36 - 18} ${-184 - arch} Q${s * 36} ${-174 - arch} ${s * 36 + 18} ${-184 - arch}" stroke="#15161a" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  return `<g>
+    ${el(0, 0, 190, 22, 'fill="#000" opacity=".4" filter="url(#blur12)"')}${tail}${spikes}
+    <path d="M-150 0 C-170 ${f2(-120 - arch)} -60 ${f2(-190 - arch)} 40 ${f2(-170 - arch)} C140 ${f2(-150 - arch)} 170 -60 150 0Z" fill="url(#catFur)" stroke="#111" stroke-width="6" transform="scale(1 ${f2(1 + br * .02)})"/>
+    <g transform="translate(0 ${f2(-arch * .4)})">
+      <path d="M-70 -220 L-86 -300 L-30 -250 Z M70 -220 L86 -300 L30 -250 Z" fill="#2f323a" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-74 -232 L-80 -280 L-46 -250Z M74 -232 L80 -280 L46 -250Z" fill="#c98a92"/>
+      ${el(0, -180, 92, 76, 'fill="url(#catFur)" stroke="#111" stroke-width="6"')}
+      ${eye(-1)}${eye(1)}
+      <path d="M-8 -160 L8 -160 L0 -150Z" fill="#d98a92"/>
+      ${fr > .5 ? `<path d="M-26 -140 Q0 -120 26 -140 Q20 -118 0 -116 Q-20 -118 -26 -140Z" fill="#5a1a1a" stroke="#111" stroke-width="4"/><path d="M-18 -138 l4 10 l4 -10 M10 -138 l4 10 l4 -10" fill="#fff"/>` : `<path d="M-14 -146 Q-6 -140 0 -146 Q6 -140 14 -146" stroke="#111" stroke-width="4" fill="none"/>`}
+      ${[-1, 1].map(s => `<path d="M${s * 40} -150 L${s * 110} -160 M${s * 40} -142 L${s * 108} -138" stroke="#d9d9d9" stroke-width="3" opacity=".7"/>`).join('')}
+      ${p.purr && aw < .5 ? `<text x="110" y="-260" font-family="Poppins" font-weight="800" font-size="46" fill="#ffe6b0" opacity="${f2(.6 + .3 * Math.sin(t * .006))}">~ purr</text>` : ''}
+    </g></g>`;
+}
+function room(t, cam, light, warmK) {
+  const far = layer(cam, .75), mid = layer(cam, 1);
+  const [lx, ly] = [MOUNT[0], MOUNT[1] + 520 + 300];
+  const swing = P_swing(t);
+  const sx = lx + Math.sin(swing * Math.PI / 180) * 780;
+  return `<g transform="${far}">
+      <rect x="-500" y="-500" width="2100" height="2100" fill="url(#nWall)"/><rect x="-500" y="-500" width="2100" height="2100" fill="url(#nPaper)"/>
+      <rect x="-500" y="-500" width="2100" height="2100" filter="url(#plaster)" opacity=".3"/>
+      <g transform="translate(-60 260)">
+        ${rr(-18, -18, 336, 556, 10, 'fill="#1a1426" stroke="#0a0810" stroke-width="6"')}${rr(0, 0, 300, 520, 2, 'fill="url(#moonSky)"')}
+        ${circ(190, 120, 110, 'fill="url(#moonGlow)"')}${circ(190, 120, 46, 'fill="#eef4ff"')}${circ(172, 110, 8, 'fill="#c9d4ea"')}${circ(206, 134, 6, 'fill="#c9d4ea"')}
+        <path d="M0 400 L60 330 L90 360 L150 280 L200 330 L240 300 L300 360 V520 H0Z" fill="#070a14"/>
+        ${rr(142, 0, 16, 520, 2, 'fill="#1a1426"')}${rr(0, 250, 300, 16, 2, 'fill="#1a1426"')}
+      </g>
+      <path d="M240 280 L560 280 L1100 1560 L300 1560Z" fill="url(#moonBeam)" opacity=".5" filter="url(#blur24)"/>
+      <g transform="translate(760 330) rotate(3)">${rr(0, 0, 230, 290, 8, 'fill="#3a2a1a" stroke="#120a04" stroke-width="5"')}${rr(16, 16, 198, 258, 2, 'fill="#556078"')}
+        ${el(115, 110, 50, 60, 'fill="#8a93a8"')}${rr(70, 160, 90, 110, 30, 'fill="#8a93a8"')}</g>
+      <rect x="-500" y="1500" width="2100" height="30" fill="#1a1216"/>
+    </g>
+    <g transform="${mid}">
+      <rect x="-500" y="1520" width="2100" height="900" fill="url(#nFloor)"/>
+      <g stroke="#0a0608" stroke-width="3" opacity=".6">${Array.from({ length: 14 }, (_, i) => `<line x1="${-500 + i * 160}" y1="1520" x2="${-500 + i * 160 + (i * 160 - 1040) * .6}" y2="2400"/>`).join('')}</g>
+      <g transform="translate(560 1520)">
+        ${shadow(0, 10, 520, 50, .55)}
+        ${rr(-470, -420, 940, 300, 80, 'fill="url(#nSofa)" stroke="#1a0610" stroke-width="7"')}
+        ${rr(-420, -190, 840, 170, 50, 'fill="url(#nSofaTop)" stroke="#1a0610" stroke-width="7"')}
+        ${rr(-520, -300, 150, 300, 70, 'fill="url(#nSofa)" stroke="#1a0610" stroke-width="7"')}${rr(370, -300, 150, 300, 70, 'fill="url(#nSofa)" stroke="#1a0610" stroke-width="7"')}
+        ${rr(-360, -360, 220, 160, 50, 'fill="#d9a84a" stroke="#5a3a0a" stroke-width="6" transform="rotate(-8 -250 -280)"')}
+      </g>
+      <!-- lamp shadow on the back wall swings opposite -->
+      ${el(f2(1080 - sx), 700, 200, 40, `fill="#000" opacity="${f2(.25 * light)}" filter="url(#blur24)"`)}
+      <!-- warm pool of lamp light -->
+      ${el(f2(sx), f2(ly + 500), 900, 900, `fill="url(#warm)" opacity="${f2(light * (.7 + warmK * .5))}"`)}
+      <rect x="-500" y="-500" width="2100" height="2900" fill="#050814" opacity="${f2((1 - light) * .72)}"/>
+    </g>`;
+}
+function P_swing(t) {
+  const sec = t / 1000;
+  if (sec < B.flicker) return osc(t, 3000, 1.5);
+  if (sec < B.fixed) return osc(t, 1300, 9) * (sec < B.l3 ? 1 : .5);
+  return osc(t, 2800, 2) * Math.max(0, 1 - (sec - B.fixed) / 3);
+}
+function lampPerf(t) {
+  const sec = t / 1000, light = lightAt(t);
+  const p = { t, m: 0, open: A.blink(t, 3000, 6), look: [0, .3], brow: 0, browAng: 0, frown: 0, light, swing: P_swing(t), cord: 520, sx: 1, sy: 1 };
+  if (sec < B.l2) { p.open = .05; p.frown = -.3; }                        // dozing
+  if (sec >= B.l2 && sec < B.flicker) { p.open = kf(t, [[S(B.l2 + 1), .05], [S(B.l2 + 1.3), 1]]) ; p.look = [.4, .5]; p.brow = .4; }
+  if (sec >= B.flicker && sec < B.l3) { p.eyes = 'scared'; p.brow = 1; p.frown = 1; p.m = .5 + .3 * Math.sin(t * .03); p.sweat = 1; }
+  if (sec >= B.l3 && sec < B.fixed) { p.m = mouthAt(t); p.look = [0, .2]; p.brow = -.2; p.browAng = -.3; p.frown = .1; if (sec > B.loose) { p.look = [0, -1]; } }
+  if (sec >= B.fixed) { p.frown = -.8; p.brow = .5; p.look = [0, .3]; p.m = Math.max(0, mouthAt(t) * .4); const k = kf(t, [[S(B.fixed), 1], [S(B.fixed + .12), 1.08], [S(B.fixed + .4), 1, 'outBack']]); p.sy = k; p.sx = 2 - k; }
+  return p;
+}
+function glovedHand(t) {
+  const a = t - S(B.hand); if (a < 0 || t > S(B.fixed + 1.0)) return '';
+  const y = kf(t, [[S(B.hand), -500], [S(B.hand + .5), -40, 'outCubic'], [S(B.fixed + .4), -40], [S(B.fixed + 1), -600, 'inCubic']]);
+  const twist = Math.sin(a * .025) * 18;
+  return `<g transform="translate(${MOUNT[0] + 200} ${MOUNT[1] + y}) rotate(${f2(-35 + twist)})">
+    ${rr(40, -40, 520, 120, 40, 'fill="#1f2a1f" stroke="#0a100a" stroke-width="6"')}${rr(40, -40, 520, 26, 12, 'fill="#6fe05a" opacity=".85"')}
+    <path d="M60 -50 C-20 -60 -90 -20 -90 30 C-90 80 -20 100 60 90Z" fill="url(#glove)" stroke="#050805" stroke-width="6"/>
+    ${rr(-330, 0, 260, 22, 10, 'fill="url(#shaft)" stroke="#2f3336" stroke-width="4"')}
+    ${rr(-120, -26, 140, 70, 30, 'fill="url(#handleG)" stroke="#0e3a12" stroke-width="6"')}
+    <path d="M-60 -40 C-30 -60 10 -50 20 -30 C0 -10 -30 -8 -60 -40Z" fill="url(#glove)" stroke="#050805" stroke-width="5"/></g>`;
+}
+function endCard(t) {
+  const a = t - S(B.end); if (a < 0) return '';
+  // title flickers on like a neon sign
+  const on = a > 900 || [0, 1, 0, 1, 1, 0, 1][Math.floor(a / 120)] === 1;
+  let s = `<rect width="1080" height="1920" fill="url(#endBg)"/>`;
+  s += `<text x="540" y="420" text-anchor="middle" font-family="Bebas" font-size="56" letter-spacing="14" fill="#8aa08e" opacity="${f2(clamp(a / 400, 0, 1))}">HAMAROSAN A NAPPALIDBAN</text>`;
+  s += `<g opacity="${on ? 1 : .15}"><text x="540" y="640" text-anchor="middle" font-family="Bebas" font-size="168" letter-spacing="6" fill="${GREEN}" filter="url(#glow)">VILLANYMESTER</text>
+    <text x="540" y="640" text-anchor="middle" font-family="Bebas" font-size="168" letter-spacing="6" fill="#e9ffe2">VILLANYMESTER</text></g>`;
+  const sk = clamp((a - 600) / 400, 0, 1);
+  s += `<text x="540" y="740" text-anchor="middle" font-family="Bebas" font-size="50" letter-spacing="5" fill="#cfe9d4" opacity="${f2(sk)}">HIBAELHÁRÍTÁS • VILLANYSZERELÉS • FELÚJÍTÁS</text>`;
+  const pk = E.outBack(clamp((a - 900) / 420, 0, 1)), pulse = 1 + .03 * Math.sin(t * .01);
+  s += `<g transform="translate(540 930) scale(${f2(pk * pulse)})">
+      ${rr(-420, -86, 840, 172, 86, `fill="${GREEN}" opacity=".45" filter="url(#blur24)"`)}${rr(-420, -86, 840, 172, 86, 'fill="url(#pill)" stroke="#0e3a12" stroke-width="6"')}${rr(-390, -74, 780, 54, 30, 'fill="#fff" opacity=".28"')}
+      <g transform="translate(-330 0)"><circle r="54" fill="#0c2e10"/><path d="M-20 -26 c6 -6 12 -4 14 2 l6 14 c2 6 -2 10 -6 12 c4 12 12 20 24 24 c2 -4 6 -8 12 -6 l14 6 c6 2 8 8 2 14 c-10 12 -30 10 -46 -6 c-16 -16 -24 -38 -20 -60z" fill="${GREEN}"/></g>
+      <text x="50" y="26" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="74" fill="#06210a">+36 20 123 4567</text></g>`;
+  const ck = clamp((a - 1200) / 400, 0, 1);
+  s += `<g opacity="${f2(ck)}"><text x="540" y="1110" text-anchor="middle" font-family="Bebas" font-size="70" letter-spacing="10" fill="#fff">PEST • NÓGRÁD • HEVES</text>
+    <g transform="translate(540 1200)">${rr(-190, -36, 380, 72, 36, 'fill="url(#badge)" stroke="#6b4b00" stroke-width="4"')}<text x="0" y="15" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="38" fill="#111">5 év garancia</text></g></g>`;
+  // the fixed lamp hangs in from the top right, content
+  const q = { t, m: mouthAt(t) * .4, open: A.blink(t, 2600, 3), frown: -.8, brow: .4, light: 1, swing: osc(t, 2600, 4), cord: 260, look: [-.4, .4] };
+  const lk2 = E.outBack(clamp((a - 1400) / 700, 0, 1));
+  if (lk2 > .01) s += `<g transform="translate(540 1262) scale(.55)">${window.lamp({ ...q, cord: f2(20 + 200 * lk2), light: lk2 })}</g>`;
+  return s;
+}
+
+window.SCENE = { update(t) {
+  const sec = t / 1000, fi = Math.round(t * 30 / 1000), light = lightAt(t), warmK = sec >= B.fixed ? 1 : 0;
+  const P = lampPerf(t);
+  let cam;
+  if (sec < B.l2) cam = camAt(t, [[0, { x: 560, y: 1000, s: .9 }], [S(B.l2), { x: 560, y: 900, s: 1.05 }, 'linear']]);
+  else if (sec < B.flicker) cam = camAt(t, [[S(B.l2), { x: 540, y: 560, s: 1.6, r: -4 }], [S(B.flicker), { x: 540, y: 600, s: 1.85, r: -4 }, 'linear']]);
+  else if (sec < B.catCut) cam = camAt(t, [[S(B.flicker), { x: 560, y: 900, s: 1.0, r: 5 }], [S(B.catCut), { x: 560, y: 950, s: 1.1, r: 5 }, 'linear']]);
+  else if (sec < B.l3) cam = camAt(t, [[S(B.catCut), { x: 760, y: 1250, s: 2.2, r: -3 }], [S(B.l3), { x: 760, y: 1260, s: 2.4, r: -3 }, 'linear']]);
+  else if (sec < B.loose) cam = camAt(t, [[S(B.l3), { x: 540, y: 640, s: 1.7 }], [S(B.loose), { x: 540, y: 620, s: 1.8 }, 'linear']]);
+  else if (sec < B.fixed + .8) cam = camAt(t, [[S(B.loose), { x: 540, y: 620, s: 1.8 }], [S(B.loose + .5), { x: 560, y: 60, s: 2.1 }], [S(B.fixed + .8), { x: 560, y: 80, s: 2.0 }, 'linear']]);
+  else cam = camAt(t, [[S(B.fixed + .8), { x: 560, y: 820, s: 1.0 }], [S(B.end), { x: 560, y: 860, s: 1.08 }, 'linear']]);
+  const catP = { awake: sec >= B.flicker ? 1 : 0, fright: sec >= B.hiss && sec < B.fixed ? 1 : sec >= B.flicker && sec < B.fixed ? .4 : 0, glow: light < .3 ? 1 : 0, purr: sec >= B.fixed + .8 };
+  if (sec >= B.fixed + .8) catP.awake = 0;
+  let body = room(t, cam, light, warmK) + `<g transform="${layer(cam, 1)}">
+      <g transform="translate(760 1330)">${cat(t, catP)}</g>
+      <g transform="translate(${MOUNT[0]} ${MOUNT[1]})">${window.lamp({ ...P, spark: sec >= B.loose && sec < B.fixed ? S(B.loose) + Math.floor((t - S(B.loose)) / 700) * 700 : null })}</g>
+      <path d="M${MOUNT[0] - 40} ${MOUNT[1] + 6} C${MOUNT[0] - 80} ${MOUNT[1] + 60 + (sec >= B.fixed ? -60 : 0)} ${MOUNT[0] - 100} ${MOUNT[1] + 40} ${MOUNT[0] - 110} ${MOUNT[1] + (sec >= B.fixed ? -10 : 90)}" stroke="#2a4fb0" stroke-width="10" fill="none" stroke-linecap="round" opacity="${sec >= B.l3 ? 1 : 0}"/>
+      ${glovedHand(t)}
+      ${sec >= B.fixed && sec < B.fixed + .6 ? spark(t, S(B.fixed), MOUNT[0] - 100, MOUNT[1] + 20, 1, 500, 9) : ''}
+      <rect x="-500" y="-600" width="2100" height="440" fill="#1b2438"/><rect x="-500" y="-170" width="2100" height="14" fill="#0f1524"/>
+    </g>`;
+  // trailer title cards (Bebas) over the intro
+  const card = (txt, t0, t1, y = 820) => { const a = clamp((t - S(t0)) / 400, 0, 1) * (1 - clamp((t - S(t1) + 300) / 300, 0, 1)); return a > 0 ? `<text x="540" y="${y}" text-anchor="middle" font-family="Bebas" font-size="96" letter-spacing="${f2(10 + a * 6)}" fill="#e8eefc" opacity="${f2(a * .9)}">${txt}</text>` : ''; };
+  let over = card('EGY CSENDES ESTE...', B.n1 - .1, B.n2, 380) + card('EGY ÁTLAGOS NAPPALI.', B.n2 - .05, B.l2, 380);
+  if (sec >= B.fixed && sec < B.fixed + .15) over += `<rect width="1080" height="1920" fill="#fff4d8" opacity=".5"/>`;
+  // horror grade before the fix: cold, desaturated; after: warm
+  const grade = sec < B.fixed ? `<rect width="1080" height="1920" fill="#0a1a40" opacity=".16"/>` : `<rect width="1080" height="1920" fill="#ff9a3a" opacity="${f2(.08 * clamp((t - S(B.fixed)) / 800, 0, 1))}"/>`;
+  // letterbox bars (trailer look) until the fix
+  const lb = sec < B.fixed ? 150 * (1 - clamp((t - S(B.fixed - .4)) / 400, 0, 1)) : 0;
+  const bars = lb > 1 ? `<rect width="1080" height="${f2(lb)}" fill="#000"/><rect y="${f2(1920 - lb)}" width="1080" height="${f2(lb)}" fill="#000"/>` : '';
+  let end = '';
+  if (sec >= B.end - .02) {
+    const k = clamp((t - S(B.end)) / 250, 0, 1);
+    end = `<g opacity="${f2(k)}">${endCard(t)}${K.grain(t, 1.2)}</g>`;
+  }
+  const svgDefs = `<defs>${K.defs().replace('SEED', fi % 97)}${lampDefs()}${setDefs()}</defs>`;
+  document.getElementById('stage').innerHTML = svgDefs + body + grade + K.vignette(1.1) + K.grain(t, 1.4) + over + bars + end;
+  document.getElementById('logo').style.opacity = sec < B.l2 || sec >= B.end ? 0 : clamp((t - S(B.l2)) / 300, 0, 1);
+  K.captions(t, window.CAPS);
+}};
+</script>
+</body></html>

@@ -1,0 +1,66 @@
+{
+ "style": "Photorealistic product photograph, shot on a 35mm lens, natural window light, shallow depth of field, clean composition, muted warm color grade, subtle film grain, vertical composition, the object centered.",
+ "cast": {},
+ "panels": [
+  {
+   "id": "m01a",
+   "seed": 7743,
+   "prompt": "a plain white ceramic coffee mug full of black coffee with a little steam, standing alone on a light wooden kitchen counter, morning window light, blurred kitchen behind"
+  },
+  {
+   "id": "m01b",
+   "seed": 7744,
+   "prompt": "a plain white ceramic coffee mug full of black coffee with a little steam, standing alone on a light wooden kitchen counter, morning window light, blurred kitchen behind"
+  },
+  {
+   "id": "m02a",
+   "seed": 7256,
+   "prompt": "the same light wooden kitchen counter completely covered with hundreds of identical plain white ceramic coffee mugs full of black coffee, stacked and crowding every surface, morning window light, absurd abundance"
+  },
+  {
+   "id": "m02b",
+   "seed": 7257,
+   "prompt": "the same light wooden kitchen counter completely covered with hundreds of identical plain white ceramic coffee mugs full of black coffee, stacked and crowding every surface, morning window light, absurd abundance"
+  },
+  {
+   "id": "h01a",
+   "seed": 7002,
+   "prompt": "a worn claw hammer with a wooden handle lying alone on a scratched wooden workbench in a small workshop, warm window light, blurred tools behind"
+  },
+  {
+   "id": "h01b",
+   "seed": 7003,
+   "prompt": "a worn claw hammer with a wooden handle lying alone on a scratched wooden workbench in a small workshop, warm window light, blurred tools behind"
+  },
+  {
+   "id": "h02a",
+   "seed": 7952,
+   "prompt": "a small workshop workbench and floor buried under hundreds of identical worn claw hammers with wooden handles, piled to the ceiling, warm window light, absurd abundance"
+  },
+  {
+   "id": "h02b",
+   "seed": 7953,
+   "prompt": "a small workshop workbench and floor buried under hundreds of identical worn claw hammers with wooden handles, piled to the ceiling, warm window light, absurd abundance"
+  },
+  {
+   "id": "p01a",
+   "seed": 7805,
+   "prompt": "a single slice of pepperoni pizza on a white plate on a dark kitchen table, dramatic side window light, blurred kitchen behind"
+  },
+  {
+   "id": "p01b",
+   "seed": 7806,
+   "prompt": "a single slice of pepperoni pizza on a white plate on a dark kitchen table, dramatic side window light, blurred kitchen behind"
+  },
+  {
+   "id": "p02a",
+   "seed": 7448,
+   "prompt": "a dark kitchen table and the whole kitchen overflowing with hundreds of pepperoni pizza slices covering every surface, dramatic side window light, absurd abundance"
+  },
+  {
+   "id": "p02b",
+   "seed": 7449,
+   "prompt": "a dark kitchen table and the whole kitchen overflowing with hundreds of pepperoni pizza slices covering every surface, dramatic side window light, absurd abundance"
+  }
+ ]
+}

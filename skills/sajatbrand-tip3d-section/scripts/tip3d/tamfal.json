@@ -1,0 +1,40 @@
+{
+ "title": "Miért dől meg a kerti támfal?",
+ "biz": "Vida Kertépítés",
+ "lines": [
+  "Lerakod a betonelemeket egymásra, mögé visszatöltöd a földet, és kész.",
+  "Csakhogy pár tél után a fal előredől, és vele csúszik a kert is.",
+  "Mert a fal mögött megáll a víz, télen megfagy, és előrenyomja a falat.",
+  "Nézzük, hogyan csinálja a profi.",
+  "Az alapot legalább egy méter mélyre teszi, tömörített, fagyálló zúzottkő ágyazatra.",
+  "A legalsó sor magasságában dréncsövet fektet, legalább két százalék lejtéssel.",
+  "Köré tizenhat-harminckettes drénkavics kerül, geotextíliába csomagolva.",
+  "A fal mögé legfeljebb negyven centis rétegekben tölt, és mindegyiket tömöríti.",
+  "Jöhet az eső és a fagy: a víz elfolyik, a fal áll."
+ ],
+ "display": [
+  "Lerakod a betonelemeket egymásra, mögé visszatöltöd a földet, és kész.",
+  "Csakhogy pár tél után a fal előredől, és vele csúszik a kert is.",
+  "Mert a fal mögött megáll a víz, télen megfagy, és előrenyomja a falat.",
+  "Nézzük, hogyan csinálja a profi.",
+  "Az alapot legalább 1 m mélyre teszi, tömörített, fagyálló zúzottkő ágyazatra.",
+  "A legalsó sor magasságában dréncsövet fektet, legalább 2% lejtéssel.",
+  "Köré 16/32-es drénkavics kerül, geotextíliába csomagolva.",
+  "A fal mögé legfeljebb 40 cm-es rétegekben tölt, és mindegyiket tömöríti.",
+  "Jöhet az eső és a fagy: a víz elfolyik, a fal áll."
+ ],
+ "src": [
+  "Leier Easyblock moduláris támfalrendszer, magyar prospektus és beépítési útmutató (fagymentes mélység: Magyarországon átlagosan kb. 1,00 m, az alapozást mindig legalább 1,00 m mélyre; dréncső a báziskő magasságában, legalább 2% lejtéssel; 16/32 zúzott kő drénkavics; geotextília; feltöltés legfeljebb 40 cm-es rétegekben tömörítve): https://leier.hu/uploads/files/Leier-EasyBlock-prospektus-A4-HU.pdf"
+ ],
+ "v": 2,
+ "v3_lines": [
+  "Lerakod a betonelemeket egymásra, mögé visszatöltöd a földet, és kész a támfal.",
+  "Csakhogy pár tél után előredől, mert mögötte megáll a víz, megfagy, és nyomja a falat.",
+  "Ezért az alapot legalább egy méter mélyre teszed, tömörített, fagyálló zúzottkő ágyazatra.",
+  "És itt a lényeg. Ha a víz nem tud elfolyni a fal mögül, a jó alap sem segít.",
+  "Ezért a legalsó sor mögé dréncső kerül, legalább két százalék lejtéssel, köré tizenhat-harminckettes drénkavics, geotextíliába csomagolva.",
+  "A földet legfeljebb negyven centis rétegekben töltöd vissza, és mindegyiket tömöríted.",
+  "Így a víz elfolyik, a fal áll.",
+  "Kész a támfal."
+ ]
+}

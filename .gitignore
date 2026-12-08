@@ -1,0 +1,11 @@
+token*.json
+*.token
+.env
+.env.*
+*-key.txt
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.log

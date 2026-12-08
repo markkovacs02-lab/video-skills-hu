@@ -1,0 +1,195 @@
+{
+ "out": "out/short_SLUG.mp4",
+ "face": [
+  "raw/host_01.mp4"
+ ],
+ "face_focus": [
+  0.5,
+  0.4
+ ],
+ "script": "IDE a szöveg, amit Gazda mond (szóról szóra, a felirat helyesírásához).",
+ "fix": {},
+ "hook": {
+  "text": "MÉG MINDIG TE VESZED FEL AZ ÖSSZES HÍVÁST?",
+  "dur": 1.8,
+  "y": 0.1
+ },
+ "cut": {
+  "max_gap": 0.3,
+  "retake_words": 2
+ },
+ "rhythm": {
+  "min": 1.2,
+  "max": 3.0,
+  "whip_every": 3,
+  "shake_every": 4
+ },
+ "broll": [
+  {
+   "at": "az összes hívást",
+   "dur": 2.0,
+   "kind": "phone",
+   "mode": "card",
+   "params": {
+    "app": "Telefon",
+    "status": "3 nem fogadott hívás",
+    "notifs": [
+     {
+      "t": 0.15,
+      "icon": "📞",
+      "title": "Nem fogadott hívás",
+      "text": "Ismeretlen szám",
+      "color": [
+       254,
+       226,
+       226,
+       255
+      ]
+     },
+     {
+      "t": 0.55,
+      "icon": "📞",
+      "title": "Nem fogadott hívás",
+      "text": "Ismeretlen szám",
+      "color": [
+       254,
+       226,
+       226,
+       255
+      ]
+     },
+     {
+      "t": 0.95,
+      "icon": "📞",
+      "title": "Nem fogadott hívás",
+      "text": "Új ügyfél?",
+      "color": [
+       254,
+       226,
+       226,
+       255
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "két órát",
+   "dur": 1.7,
+   "kind": "counter",
+   "mode": "full",
+   "params": {
+    "to": 2,
+    "unit": "óra",
+    "label": "minden este telefon",
+    "icon": "📞"
+   }
+  },
+  {
+   "at": "veszi fel a hívást",
+   "until": "összefoglalót",
+   "kind": "phone",
+   "mode": "full",
+   "params": {
+    "app": "AI asszisztens",
+    "status": "online, 0-24",
+    "notifs": [
+     {
+      "t": 0.2,
+      "icon": "📞",
+      "title": "Hívás fogadva",
+      "text": "Új ügyfél, Budaörs"
+     },
+     {
+      "t": 1.1,
+      "icon": "📅",
+      "title": "Időpont lefoglalva",
+      "text": "Csütörtök 14:00"
+     },
+     {
+      "t": 2.0,
+      "icon": "✅",
+      "title": "Összefoglaló elküldve",
+      "text": "SMS + email a szerelőnek"
+     }
+    ]
+   }
+  },
+  {
+   "at": "egyetlen ügyfél",
+   "dur": 1.8,
+   "kind": "chart",
+   "mode": "card",
+   "params": {
+    "label": "0 elveszett ügyfél",
+    "values": [
+     5,
+     6,
+     6,
+     8,
+     9,
+     11,
+     13
+    ]
+   }
+  },
+  {
+   "at": "modern weboldalt",
+   "until": "keresőben",
+   "kind": "search",
+   "mode": "full",
+   "params": {
+    "query": "villanyszerelő a közelben"
+   }
+  },
+  {
+   "at": "nem drága",
+   "until": "bonyolult",
+   "kind": "text",
+   "mode": "full",
+   "params": {
+    "lines": [
+     "NEM DRÁGA.",
+     "NEM BONYOLULT."
+    ],
+    "stagger": 0.6
+   }
+  },
+  {
+   "at": "kifejezés a beszédből",
+   "dur": 2.5,
+   "kind": "clip",
+   "mode": "full",
+   "src": "broll/higgsfield_or_stock.mp4",
+   "src_in": 0.0
+  }
+ ],
+ "pops": {
+  "villanyszerelő": "⚡",
+  "telefonált": "😩",
+  "létrán": "🪜",
+  "érdekel": "👀",
+  "részleteket": "📩"
+ },
+ "captions": {
+  "words_per_line": 3,
+  "keys": [
+   "AI",
+   "egyetlen"
+  ],
+  "upper": true
+ },
+ "music": {
+  "file": "~/video-assets/music/mixkit-738.mp3",
+  "db": -22
+ },
+ "cta": {
+  "lines": [
+   "Neked is kell?",
+   "Kommenteld: AI",
+   "és küldöm a részleteket"
+  ],
+  "dur": 3.0
+ },
+ "max_len": 45
+}

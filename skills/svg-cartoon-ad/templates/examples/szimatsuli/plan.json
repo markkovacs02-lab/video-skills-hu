@@ -1,0 +1,342 @@
+{
+ "name": "szimatsuli_felho_kutyaagy",
+ "scene": "scene.html",
+ "fps": 30,
+ "voice": {
+  "engine": "edge",
+  "voice": "hu-HU-TamasNeural",
+  "rate": "-4%",
+  "pitch": "-6Hz"
+ },
+ "lead": 0.35,
+ "tail": 3.4,
+ "lines": [
+  {
+   "id": "s01",
+   "text": "Morzsa vagyok.",
+   "gap": 0
+  },
+  {
+   "id": "s02",
+   "text": "Napi tizennégy órát alszom.",
+   "gap": 0.25
+  },
+  {
+   "id": "s03",
+   "text": "Legalábbis próbálok.",
+   "gap": 0.45
+  },
+  {
+   "id": "s04",
+   "text": "A kő hideg.",
+   "gap": 0.35
+  },
+  {
+   "id": "s05",
+   "text": "A kanapé tilos.",
+   "gap": 0.35
+  },
+  {
+   "id": "s06",
+   "text": "A gazdi ágya pedig...",
+   "gap": 0.45
+  },
+  {
+   "id": "s07",
+   "text": "hosszú történet.",
+   "gap": 0.6
+  },
+  {
+   "id": "s08",
+   "text": "Aztán jött a Felhő.",
+   "gap": 0.7
+  },
+  {
+   "id": "s09",
+   "text": "Puha, a pereme átölel,",
+   "gap": 0.7
+  },
+  {
+   "id": "s10",
+   "text": "és végre nem fázom.",
+   "gap": 0.2
+  },
+  {
+   "id": "s11",
+   "text": "Most már tizenhat órát alszom.",
+   "gap": 0.8
+  },
+  {
+   "id": "s12",
+   "text": "Köszi, Szimatsuli!",
+   "gap": 0.35
+  }
+ ],
+ "captions": [
+  {
+   "line": "s01",
+   "key": [
+    0
+   ]
+  },
+  {
+   "line": "s02",
+   "key": [
+    1,
+    2
+   ]
+  },
+  {
+   "line": "s03",
+   "key": [
+    0
+   ]
+  },
+  {
+   "line": "s04",
+   "key": [
+    2
+   ]
+  },
+  {
+   "line": "s05",
+   "key": [
+    2
+   ]
+  },
+  {
+   "line": "s06"
+  },
+  {
+   "line": "s07",
+   "key": [
+    0,
+    1
+   ]
+  },
+  {
+   "line": "s08",
+   "key": [
+    3
+   ]
+  },
+  {
+   "line": "s09",
+   "key": [
+    0
+   ]
+  },
+  {
+   "line": "s10",
+   "key": [
+    2,
+    3
+   ]
+  },
+  {
+   "line": "s11",
+   "key": [
+    2,
+    3
+   ]
+  },
+  {
+   "line": "s12",
+   "key": [
+    1
+   ],
+   "t1": "end"
+  }
+ ],
+ "beats": {
+  "yawn": [
+   "s02",
+   "alszom."
+  ],
+  "l2": [
+   "s03",
+   0,
+   -0.1
+  ],
+  "cold": [
+   "s04",
+   0,
+   -0.15
+  ],
+  "sofa": [
+   "s05",
+   0,
+   -0.15
+  ],
+  "tilos": [
+   "s05",
+   "tilos."
+  ],
+  "bed": [
+   "s06",
+   0,
+   -0.2
+  ],
+  "story": [
+   "s07",
+   0
+  ],
+  "felho": [
+   "s08",
+   0,
+   -0.2
+  ],
+  "land": [
+   "s08",
+   "Felhő.",
+   0.15,
+   "end"
+  ],
+  "jump": [
+   "s09",
+   0,
+   0.1
+  ],
+  "sleep": [
+   "s11",
+   0,
+   -0.3
+  ],
+  "l5": [
+   "s11",
+   0
+  ],
+  "wink": [
+   "s12",
+   0
+  ],
+  "end": [
+   "s12",
+   -1,
+   0.35,
+   "end"
+  ]
+ },
+ "sfx": [
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1485.mp3",
+   "t": 0.3,
+   "db": -14,
+   "max": 0.5
+  },
+  {
+   "file": "../../sfx/boing.wav",
+   "beat": "yawn",
+   "off": 0.1,
+   "db": -18,
+   "max": 0.45
+  },
+  {
+   "file": "../../sfx/thud.wav",
+   "beat": "l2",
+   "off": 0.4,
+   "db": -12,
+   "max": 0.35
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "cold",
+   "off": 0,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../sfx/hiss.wav",
+   "beat": "cold",
+   "off": 0,
+   "db": -22,
+   "max": 1.2
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "sofa",
+   "off": 0,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1660.mp3",
+   "beat": "tilos",
+   "off": 0,
+   "db": -8,
+   "max": 0.6
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2198.mp3",
+   "beat": "tilos",
+   "off": 0,
+   "db": -16,
+   "max": 1.0
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "bed",
+   "off": 0,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../sfx/thud.wav",
+   "beat": "bed",
+   "off": 0.45,
+   "db": -6,
+   "max": 0.35
+  },
+  {
+   "file": "../../sfx/riser.wav",
+   "beat": "felho",
+   "off": 0.2,
+   "db": -16,
+   "max": 0.8
+  },
+  {
+   "file": "../../sfx/thud.wav",
+   "beat": "land",
+   "off": 0,
+   "db": -5,
+   "max": 0.35
+  },
+  {
+   "file": "../../sfx/boing.wav",
+   "beat": "land",
+   "off": 0.05,
+   "db": -14,
+   "max": 0.45
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_2350.mp3",
+   "beat": "jump",
+   "off": 0,
+   "db": -14,
+   "max": 0.8
+  },
+  {
+   "file": "../../sfx/boing.wav",
+   "beat": "jump",
+   "off": 0.55,
+   "db": -12,
+   "max": 0.45
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1485.mp3",
+   "beat": "end",
+   "off": 0,
+   "db": -10,
+   "max": 0.6
+  },
+  {
+   "file": "../../../video-ajanlat-termek/sfx/mixkit_1660.mp3",
+   "beat": "end",
+   "off": 0.8,
+   "db": -14,
+   "max": 0.6
+  }
+ ],
+ "loudnorm": "-16",
+ "crf": 18
+}
